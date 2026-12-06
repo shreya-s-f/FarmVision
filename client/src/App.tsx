@@ -7,6 +7,8 @@ import { DashboardPage } from './pages/DashboardPage';
 import { MySpacePage } from './pages/MySpacePage';
 import { Explorer3DPage } from './pages/Explorer3DPage';
 import { PlantDoctorPage } from './pages/PlantDoctorPage';
+import { CarePlannerPage } from './pages/CarePlannerPage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 
 export default function App() {
@@ -38,6 +40,22 @@ export default function App() {
         element={
           <ProtectedRoute>
             <PlantDoctorPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/care-planner"
+        element={
+          <ProtectedRoute>
+            <CarePlannerPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/analytics"
+        element={
+          <ProtectedRoute>
+            <AnalyticsPage />
           </ProtectedRoute>
         }
       />

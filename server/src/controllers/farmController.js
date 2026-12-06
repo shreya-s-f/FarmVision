@@ -79,9 +79,21 @@ export async function listCropZones(req, res, next) {
 
 export async function createCropZone(req, res, next) {
   try {
-    const farm = await Farm.findOne({ _id: req.body.farmId, userId: req.user._id });
-    if (!farm) {
-      return res.status(404).json({ success: false, message: 'Target farm not found' });
+    let farm = null;
+    if (req.body.farmId) {
+      farm = await Farm.findOne({ _id: req.body.farmId, userId: req.user._id });
+      if (!farm) {
+        return res.status(404).json({ success: false, message: 'Target farm not found' });
+      }
+    } else {
+      farm = await Farm.findOne({ userId: req.user._id }).sort({ createdAt: 1 });
+      if (!farm) {
+        farm = await Farm.create({
+          userId: req.user._id,
+          name: 'My Farm',
+          farmType: 'open_field',
+        });
+      }
     }
 
     const count = await CropZone.countDocuments({ farmId: farm._id, userId: req.user._id });
@@ -94,6 +106,7 @@ export async function createCropZone(req, res, next) {
 
     const zone = await CropZone.create({
       ...req.body,
+      farmId: farm._id,
       userId: req.user._id,
       position3D: req.body.position3D || defaultPos,
     });

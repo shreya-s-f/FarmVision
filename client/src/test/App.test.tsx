@@ -20,6 +20,7 @@ describe('HomePage & Auth Module', () => {
     expect(screen.getByRole('heading', { name: /Grow Smarter\.\s*Live Greener\./i })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /Get Started/i }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('link', { name: /Explore 3D Garden/i }).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Crimson Rose/i)).toBeInTheDocument();
   });
 
   it('redirects unauthenticated users from /dashboard to /login', () => {

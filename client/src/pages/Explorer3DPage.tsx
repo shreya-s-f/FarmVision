@@ -255,7 +255,7 @@ export const Explorer3DPage: React.FC = () => {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* 3D Canvas */}
-        <div className="lg:col-span-8 h-[480px] sm:h-[560px] rounded-3xl overflow-hidden border border-forest-green/15 dark:border-sage-green/20 shadow-glass bg-deep-green">
+        <div className="lg:col-span-8 xl:col-span-9 h-[500px] sm:h-[580px] lg:h-[calc(100vh-12rem)] rounded-3xl overflow-hidden border border-forest-green/15 dark:border-sage-green/20 shadow-glass bg-deep-green">
           <WebGLErrorBoundary
             fallback={
               <ExplorerFallback2D
@@ -305,7 +305,7 @@ export const Explorer3DPage: React.FC = () => {
         </div>
 
         {/* Right Inspection Panel */}
-        <div className="lg:col-span-4 space-y-4">
+        <div className="lg:col-span-4 xl:col-span-3 space-y-4">
           {mode === 'home_garden' ? (
             selectedPlant ? (
               <div className="glass-card rounded-3xl p-6 space-y-4">
@@ -458,9 +458,9 @@ export const Explorer3DPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-cream dark:bg-dark-bg text-deep-green dark:text-cream">
+    <div className="min-h-screen w-full bg-cream dark:bg-dark-bg text-deep-green dark:text-cream">
       <Navbar />
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{content}</main>
+      <main className="w-full px-4 py-6 sm:px-8 lg:px-12 xl:px-16">{content}</main>
     </div>
   );
 };

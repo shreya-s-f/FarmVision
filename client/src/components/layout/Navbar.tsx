@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Sun, Moon, Sparkles, ArrowRight } from 'lucide-react';
 import { Logo } from '../common/Logo';
 import { useTheme } from '../../context/ThemeContext';
+import { useAuth } from '../../context/AuthContext';
 
 const navLinks = [
   { label: 'About', href: '/#about' },
@@ -15,6 +16,7 @@ const navLinks = [
 
 export const Navbar: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
+  const { user, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
 
@@ -57,16 +59,34 @@ export const Navbar: React.FC = () => {
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
-          <Link
-            to="/login"
-            className="px-4 py-2 text-sm font-medium text-deep-green dark:text-cream hover:text-forest-green dark:hover:text-lime-accent transition"
-          >
-            Sign In
-          </Link>
-          <Link to="/register" className="btn-primary py-2.5 px-5 text-sm">
-            Get Started
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+          {user ? (
+            <>
+              <Link to="/dashboard" className="btn-primary py-2.5 px-5 text-sm">
+                Dashboard
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => logout()}
+                className="px-3 py-2 text-sm font-medium text-deep-green dark:text-cream hover:text-forest-green dark:hover:text-lime-accent transition"
+              >
+                Sign Out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="px-4 py-2 text-sm font-medium text-deep-green dark:text-cream hover:text-forest-green dark:hover:text-lime-accent transition"
+              >
+                Sign In
+              </Link>
+              <Link to="/register" className="btn-primary py-2.5 px-5 text-sm">
+                Get Started
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </>
+          )}
         </div>
 
         <div className="flex md:hidden items-center gap-2">

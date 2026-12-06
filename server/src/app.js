@@ -17,6 +17,7 @@ import analyticsRoutes from './routes/analyticsRoutes.js';
 import weatherRoutes from './routes/weatherRoutes.js';
 import knowledgeRoutes from './routes/knowledgeRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -71,6 +72,7 @@ export function createApp() {
   app.use('/api/weather', weatherRoutes);
   app.use('/api/knowledge', knowledgeRoutes);
   app.use('/api/notifications', notificationRoutes);
+  app.use('/api/admin', adminRoutes);
 
   app.use((err, _req, res, _next) => {
     const status = err.status || 500;

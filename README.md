@@ -3,31 +3,31 @@
 > **Grow Smarter. Live Greener.**  
 > *"Whether you own two flower pots or twenty acres of farmland, FarmVision 3D helps you grow smarter."*
 
-## Overview
+## Implemented Modules
 
-FarmVision 3D is a full-stack, interactive 3D smart gardening and agriculture platform supporting both **Home Gardeners** (indoor/outdoor pots, balconies, terraces, herbs) and **Agricultural Farmers** (farms, fields, greenhouses, multi-zone crop monitoring).
+1. **Cinematic Home Page**: Three.js / React Three Fiber 3D Hero Garden, GSAP & Framer Motion animations, parallax botanical accents, dual-mode showcase, and 2D WebGL fallback.
+2. **Authentication & Profile Security**: JWT auth, `bcryptjs` password hashing, forgot/reset password flow, protected routes, and user profile management.
+3. **Dual-Mode Dashboard**: Instant switch between **Home Garden Mode** and **Agriculture Mode** with real MongoDB-aggregated KPIs, empty states, care tasks, and AI summary.
+4. **My Garden & My Farm**: Full CRUD for virtual gardens, flower pots, agricultural farms, crop zones, inspection logs, and secure image uploads (Cloudinary or local `/uploads`).
+5. **Interactive 3D Garden & Farm Explorer**: Live React Three Fiber twin synced to registered plants & crop zones, watering particle animations, lighting modes, and 3D pot repositioning.
+6. **AI Plant Doctor**: Google Gemini vision integration for leaf/flower/stem/crop photos with uncertainty disclaimers, configuration status check, and MongoDB history.
+7. **Smart Care Planner**: Per-plant watering, fertilizing, sunlight, pruning, and repotting reminders, 7-day care calendar, task completion logs, and missed-task alerts.
+8. **Growth Analytics**: Recharts height/health trends, care activity charts, and progress photo comparison timelines based strictly on logged user records.
+9. **Weather & Environment**: OpenWeatherMap / Open-Meteo integration with heat, humidity, rain, and wind plant-care recommendations.
+10. **Plant Knowledge Hub**: Searchable, category-filtered guides across 10 gardening and sustainable farming topics.
+11. **Notifications Center**: Read/unread tracking for watering, missed tasks, AI scan completion, and broadcasts.
+12. **Profile & Settings**: Theme switching (Dark Botanical / Light Cream), avatar upload, location & preferences, password updates.
+13. **Admin Control Center**: Role-protected platform metrics, user suspension/activation, knowledge CMS, and system broadcasts.
 
-## Architecture
+## Setup & Local Development
 
-- `client/` — React 18, TypeScript, Vite, Tailwind CSS, Three.js / React Three Fiber / Drei, Framer Motion, GSAP, Recharts, React Router
-- `server/` — Node.js, Express.js, MongoDB & Mongoose, JWT Authentication, Gemini AI Plant Doctor, Cloudinary / local image upload, Weather integration
+```bash
+cp server/.env.example server/.env
+cp client/.env.example client/.env
+npm run install:all
+npm run dev
+```
 
-## Getting Started
-
-1. Copy environment templates:
-   ```bash
-   cp server/.env.example server/.env
-   cp client/.env.example client/.env
-   ```
-2. Install dependencies:
-   ```bash
-   npm run install:all
-   ```
-3. Run development servers:
-   ```bash
-   npm run dev
-   ```
-4. Run test suites:
-   ```bash
-   npm test
-   ```
+- Frontend runs on `http://localhost:5173`
+- Backend API runs on `http://localhost:5000`
+- Tests: `npm test`

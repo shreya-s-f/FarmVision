@@ -5,8 +5,8 @@ import { Leaf, ShieldCheck, Globe } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="border-t border-forest-green/15 dark:border-sage-green/15 bg-cream/90 dark:bg-deep-green/90 backdrop-blur-xl">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <footer className="relative z-10 w-full border-t border-forest-green/15 dark:border-sage-green/15 bg-cream/90 dark:bg-deep-green/90 backdrop-blur-xl">
+      <div className="w-full px-4 py-14 sm:px-8 lg:px-12 xl:px-16">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-4">
             <Logo />

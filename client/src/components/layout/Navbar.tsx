@@ -22,7 +22,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-forest-green/10 dark:border-sage-green/10 bg-cream/80 dark:bg-dark-bg/80 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <div className="w-full flex items-center justify-between px-4 py-3.5 sm:px-8 lg:px-12 xl:px-16">
         <Link to="/" aria-label="FarmVision 3D Home" className="focus:outline-none">
           <Logo />
         </Link>

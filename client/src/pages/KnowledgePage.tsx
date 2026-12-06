@@ -151,9 +151,9 @@ export const KnowledgePage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-cream dark:bg-dark-bg text-deep-green dark:text-cream">
+    <div className="min-h-screen w-full bg-cream dark:bg-dark-bg text-deep-green dark:text-cream">
       <Navbar />
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
+      <main className="w-full px-4 py-10 sm:px-8 lg:px-12 xl:px-16 space-y-6">
         <div>
           <h1 className="font-heading text-3xl font-bold">Plant Knowledge Hub</h1>
           <p className="text-sm text-forest-green/75 dark:text-sage-green">

@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Build outputs
+dist/
+client/dist/
+server/dist/
+build/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+server/.env
+client/.env
+
+# Uploads & runtime artifacts
+server/uploads/*
+!server/uploads/.gitkeep
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+coverage/

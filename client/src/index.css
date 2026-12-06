@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Urbanist', sans-serif;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/75 dark:bg-dark-card/75 backdrop-blur-xl border border-forest-green/10 dark:border-sage-green/15 shadow-glass;
+  }
+
+  .glass-pill {
+    @apply bg-forest-green/10 dark:bg-lime-accent/10 backdrop-blur-md border border-forest-green/20 dark:border-lime-accent/25;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-lime-accent text-deep-green font-semibold px-6 py-3 transition-all duration-300 hover:bg-lime-accent/90 hover:shadow-glow active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-forest-green/25 dark:border-sage-green/30 bg-white/60 dark:bg-forest-green/35 text-deep-green dark:text-cream font-medium px-6 py-3 backdrop-blur-md transition-all duration-300 hover:border-lime-accent/60 hover:bg-forest-green/10 dark:hover:bg-forest-green/60 active:scale-[0.98];
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-forest-green/20 dark:border-sage-green/20 bg-white/80 dark:bg-deep-green/70 px-4 py-2.5 text-sm text-deep-green dark:text-cream placeholder:text-forest-green/45 dark:placeholder:text-sage-green/50 focus:outline-none focus:ring-2 focus:ring-lime-accent/70 focus:border-transparent transition;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

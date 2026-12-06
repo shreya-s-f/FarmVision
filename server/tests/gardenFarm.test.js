@@ -100,5 +100,34 @@ describe('Garden & Farm API Module 4', () => {
       .send({ inspectorNote: 'Leaves vibrant, drip irrigation steady', healthScore: 92 });
     expect(inspRes.status).toBe(201);
     expect(inspRes.body.zone.inspections.length).toBe(1);
+
+    // Watering a plant updates lastWateredAt and logs care activity
+    const waterRes = await request(app)
+      .post(`/api/gardens/plants/${plantId}/water`)
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(waterRes.status).toBe(200);
+    expect(waterRes.body.plant.lastWateredAt).toBeTruthy();
+
+    // Creating a plant for a new user without specifying gardenId auto-creates a garden
+    const c = await request(app).post('/api/auth/register').send({
+      fullName: 'User C',
+      email: 'userc@farmvision.test',
+      password: 'Password123',
+    });
+    const autoPlantRes = await request(app)
+      .post('/api/gardens/plants')
+      .set('Authorization', `Bearer ${c.body.token}`)
+      .send({ name: 'Sacred Tulsi', category: 'medicinal' });
+    expect(autoPlantRes.status).toBe(201);
+    expect(autoPlantRes.body.garden).toBeTruthy();
+    expect(autoPlantRes.body.plant.gardenId).toBe(autoPlantRes.body.garden._id);
+
+    // Creating a crop zone without farmId auto-creates a default farm
+    const autoZoneRes = await request(app)
+      .post('/api/farms/zones')
+      .set('Authorization', `Bearer ${c.body.token}`)
+      .send({ zoneName: 'Auto Zone 1', cropName: 'Basil' });
+    expect(autoZoneRes.status).toBe(201);
+    expect(autoZoneRes.body.zone.farmId).toBeTruthy();
   });
 });

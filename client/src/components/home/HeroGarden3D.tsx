@@ -1,47 +1,22 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { ContactShadows, Environment, Float, OrbitControls, Sparkles, Html } from '@react-three/drei';
+import { ContactShadows, Environment, Sparkles, Html } from '@react-three/drei';
+import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 import * as THREE from 'three';
-
-interface PotSpec {
-  id: string;
-  name: string;
-  species: string;
-  position: [number, number, number];
-  potColor: string;
-  variant: 'rose' | 'snake' | 'tulsi';
-  healthNote: string;
-}
-
-const HERO_POTS: PotSpec[] = [
-  {
-    id: 'rose',
-    name: 'Heritage Crimson Rose',
-    species: 'Rosa damascena',
-    position: [-1.45, -0.35, 0.35],
-    potColor: '#B86B4B',
-    variant: 'rose',
-    healthNote: 'Healthy • Morning Sun',
-  },
-  {
-    id: 'tulsi',
-    name: 'Sacred Tulsi Bush',
-    species: 'Ocimum tenuiflorum',
-    position: [0, -0.25, -0.2],
-    potColor: '#D8D4C5',
-    variant: 'tulsi',
-    healthNote: 'Thriving • Water in 18h',
-  },
-  {
-    id: 'snake',
-    name: 'Emerald Snake Plant',
-    species: 'Dracaena trifasciata',
-    position: [1.45, -0.38, 0.3],
-    potColor: '#244A38',
-    variant: 'snake',
-    healthNote: 'Optimal • Low Water',
-  },
-];
+import { SunlitGardenBackdrop } from './hero/SunlitGardenBackdrop';
+import { CameraRig } from './hero/CameraRig';
+import { PlantDetailsOverlay } from './hero/PlantDetailsOverlay';
+import {
+  HERO_POTS,
+  PotSpec,
+  SculptedPot,
+  CurvedStem,
+  RoseLeafBranch,
+  RealisticRoseBloom,
+  MonsteraLeaf,
+  SnakeBlade,
+  CornerFerns,
+} from './hero/HeroPlantModels';
 
 function FlowerPot({
   pot,
@@ -52,21 +27,27 @@ function FlowerPot({
   selected: boolean;
   onSelect: (id: string) => void;
 }) {
-  const groupRef = useRef<THREE.Group>(null);
+  const foliageRef = useRef<THREE.Group>(null);
+  const potGroupRef = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
 
   useFrame((state) => {
-    if (!groupRef.current) return;
     const t = state.clock.getElapsedTime();
-    groupRef.current.rotation.y = Math.sin(t * 0.4 + pot.position[0]) * 0.06;
-    const targetScale = hovered || selected ? 1.08 : 1;
-    groupRef.current.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.1);
+    if (foliageRef.current) {
+      foliageRef.current.rotation.z = Math.sin(t * 1.1 + pot.position[0]) * 0.024;
+      foliageRef.current.rotation.x = Math.cos(t * 0.85 + pot.position[0]) * 0.015;
+    }
+    if (potGroupRef.current) {
+      const target = hovered || selected ? 0.91 : 0.85;
+      potGroupRef.current.scale.lerp(new THREE.Vector3(target, target, target), 0.1);
+    }
   });
 
   return (
     <group
-      ref={groupRef}
+      ref={potGroupRef}
       position={pot.position}
+      scale={0.85}
       onClick={(e) => {
         e.stopPropagation();
         onSelect(pot.id);
@@ -80,206 +61,186 @@ function FlowerPot({
         document.body.style.cursor = 'auto';
       }}
     >
-      {/* Terracotta / Ceramic Pot Body */}
-      <mesh position={[0, 0.35, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.48, 0.34, 0.7, 32]} />
-        <meshStandardMaterial color={pot.potColor} roughness={0.65} metalness={0.05} />
-      </mesh>
-      {/* Pot Rim */}
-      <mesh position={[0, 0.71, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.53, 0.5, 0.1, 32]} />
-        <meshStandardMaterial color={pot.potColor} roughness={0.55} />
-      </mesh>
-      {/* Rich Soil */}
-      <mesh position={[0, 0.72, 0]} receiveShadow>
-        <cylinderGeometry args={[0.45, 0.45, 0.05, 24]} />
-        <meshStandardMaterial color="#3B281B" roughness={0.95} />
-      </mesh>
-
-      {/* Plant Foliage by Variant */}
-      {pot.variant === 'rose' && (
-        <group position={[0, 0.75, 0]}>
-          <mesh position={[0, 0.45, 0]} castShadow>
-            <cylinderGeometry args={[0.035, 0.05, 0.9, 10]} />
-            <meshStandardMaterial color="#2D5A36" roughness={0.7} />
-          </mesh>
-          {[
-            [-0.22, 0.45, 0.08, 0.5],
-            [0.24, 0.58, -0.06, -0.55],
-            [0.05, 0.35, 0.22, 0.3],
-          ].map(([x, y, z, rot], idx) => (
-            <mesh key={idx} position={[x, y, z]} rotation={[0.3, idx * 1.4, rot]} castShadow>
-              <sphereGeometry args={[0.16, 12, 10]} />
-              <meshStandardMaterial color="#3B7A47" roughness={0.6} />
-            </mesh>
-          ))}
-          {/* Rose Bloom */}
-          <group position={[0, 0.94, 0]}>
-            <mesh castShadow>
-              <dodecahedronGeometry args={[0.2, 1]} />
-              <meshStandardMaterial color="#E05368" roughness={0.45} />
-            </mesh>
-            <mesh position={[0.06, 0.08, 0.04]} castShadow>
-              <dodecahedronGeometry args={[0.13, 1]} />
-              <meshStandardMaterial color="#F47A8D" roughness={0.4} />
-            </mesh>
-          </group>
-        </group>
-      )}
-
-      {pot.variant === 'tulsi' && (
-        <group position={[0, 0.74, 0]}>
-          {[
-            [0, 0.5, 0, 0.34, '#3A7D44'],
-            [-0.22, 0.42, 0.14, 0.24, '#509E56'],
-            [0.24, 0.44, -0.1, 0.25, '#4A934E'],
-            [0.06, 0.72, 0.06, 0.26, '#74BE65'],
-            [-0.12, 0.65, -0.15, 0.22, '#62AF58'],
-          ].map(([x, y, z, r, c], idx) => (
-            <mesh key={idx} position={[x as number, y as number, z as number]} castShadow>
-              <dodecahedronGeometry args={[r as number, 1]} />
-              <meshStandardMaterial color={c as string} roughness={0.65} />
-            </mesh>
-          ))}
-          {/* Tiny lime flower spikes */}
-          <mesh position={[0, 0.96, 0]} castShadow>
-            <coneGeometry args={[0.06, 0.25, 10]} />
-            <meshStandardMaterial color="#B6E388" roughness={0.5} />
-          </mesh>
-        </group>
-      )}
-
-      {pot.variant === 'snake' && (
-        <group position={[0, 0.74, 0]}>
-          {[
-            [0, 0.58, 0, 0, 0, 1.15, '#2E6F4E'],
-            [-0.16, 0.48, 0.08, 0.12, 0.2, 0.95, '#3E8E63'],
-            [0.16, 0.52, -0.06, -0.1, -0.18, 1.02, '#4FA875'],
-            [0.04, 0.44, 0.16, 0.18, -0.08, 0.85, '#B6E388'],
-            [-0.08, 0.45, -0.15, -0.15, 0.12, 0.88, '#286043'],
-          ].map(([x, y, z, rx, rz, h, c], idx) => (
-            <mesh
-              key={idx}
-              position={[x as number, y as number, z as number]}
-              rotation={[rx as number, idx * 0.6, rz as number]}
-              castShadow
-            >
-              <boxGeometry args={[0.14, h as number, 0.035]} />
-              <meshStandardMaterial color={c as string} roughness={0.5} />
-            </mesh>
-          ))}
-        </group>
-      )}
-
       {selected && (
-        <Html position={[0, 1.95, 0]} center distanceFactor={6}>
-          <div className="pointer-events-none whitespace-nowrap rounded-xl border border-lime-accent/40 bg-deep-green/90 px-3 py-1.5 text-center shadow-glow backdrop-blur-md">
-            <p className="font-heading text-xs font-bold text-cream">{pot.name}</p>
-            <p className="text-[10px] text-lime-accent">{pot.healthNote}</p>
-          </div>
-        </Html>
+        <mesh position={[0, 0.018, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.76, 0.84, 36]} />
+          <meshStandardMaterial color="#8CE063" emissive="#8CE063" emissiveIntensity={0.65} />
+        </mesh>
       )}
-    </group>
-  );
-}
 
-function FloatingBotanicalMotes() {
-  const meshRef = useRef<THREE.Group>(null);
-  const leaves = useMemo(
-    () =>
-      Array.from({ length: 12 }).map((_, i) => ({
-        pos: [
-          Math.cos(i * 0.9) * (2.1 + (i % 3) * 0.4),
-          0.4 + (i % 4) * 0.45,
-          Math.sin(i * 0.9) * 1.4,
-        ] as [number, number, number],
-        rot: [i * 0.4, i * 0.7, 0] as [number, number, number],
-        scale: 0.08 + (i % 3) * 0.03,
-      })),
-    []
-  );
+      <mesh position={[0, -0.06, 0]} castShadow receiveShadow>
+        <boxGeometry args={[1.32, 0.14, 1.24]} />
+        <meshStandardMaterial color="#7C8376" roughness={0.92} />
+      </mesh>
 
-  useFrame((state) => {
-    if (!meshRef.current) return;
-    meshRef.current.rotation.y = state.clock.getElapsedTime() * 0.08;
-  });
+      <SculptedPot variant={pot.variant} />
 
-  return (
-    <group ref={meshRef}>
-      {leaves.map((leaf, i) => (
-        <Float key={i} speed={1.5} rotationIntensity={0.8} floatIntensity={0.6}>
-          <mesh position={leaf.pos} rotation={leaf.rot} scale={leaf.scale}>
-            <octahedronGeometry args={[1, 0]} />
-            <meshStandardMaterial
-              color={i % 2 === 0 ? '#B6E388' : '#A8C3A0'}
-              roughness={0.35}
-              transparent
-              opacity={0.8}
-            />
-          </mesh>
-        </Float>
-      ))}
+      <mesh position={[0, 0.56, 0]} receiveShadow>
+        <cylinderGeometry args={[0.37, 0.37, 0.04, 24]} />
+        <meshStandardMaterial color="#362216" roughness={0.95} />
+      </mesh>
+
+      <group ref={foliageRef} position={[0, 0.58, 0]}>
+        {pot.variant === 'rose' && (
+          <>
+            <CurvedStem mid={[-0.03, 0.3, 0.02]} end={[0, 0.66, 0]} radius={0.015} />
+            <CurvedStem mid={[-0.12, 0.25, 0.05]} end={[-0.22, 0.5, 0.1]} radius={0.013} />
+            <CurvedStem mid={[0.13, 0.27, -0.03]} end={[0.24, 0.54, -0.06]} radius={0.013} />
+            <CurvedStem mid={[0.04, 0.2, 0.1]} end={[0.08, 0.42, 0.18]} radius={0.012} />
+
+            <RoseLeafBranch position={[-0.06, 0.24, 0.03]} rotation={[0.1, 2.2, 0]} scale={1.15} />
+            <RoseLeafBranch position={[0.08, 0.28, 0.04]} rotation={[0.15, -0.9, 0]} scale={1.1} />
+            <RoseLeafBranch position={[-0.14, 0.36, 0.08]} rotation={[0.1, 1.4, 0]} scale={1.05} />
+            <RoseLeafBranch position={[0.16, 0.4, -0.03]} rotation={[0.1, -1.6, 0]} scale={1.05} />
+            <RoseLeafBranch position={[0.02, 0.44, -0.05]} rotation={[0.05, 3.1, 0]} scale={1.0} />
+            <RoseLeafBranch position={[0.06, 0.18, 0.12]} rotation={[0.2, 0.2, 0]} scale={1.1} />
+
+            <RealisticRoseBloom position={[0, 0.68, 0]} scale={1.15} rotation={[0.12, 0, 0]} />
+            <RealisticRoseBloom position={[-0.22, 0.52, 0.1]} scale={0.96} rotation={[0.25, 0.5, 0.2]} />
+            <RealisticRoseBloom position={[0.24, 0.56, -0.06]} scale={0.98} rotation={[0.15, -0.4, -0.22]} />
+            <RealisticRoseBloom position={[0.08, 0.44, 0.18]} scale={0.85} rotation={[0.35, 0.2, -0.1]} />
+          </>
+        )}
+
+        {pot.variant === 'monstera' && (
+          <>
+            <CurvedStem mid={[-0.02, 0.38, 0.02]} end={[0, 0.76, 0.04]} radius={0.018} />
+            <CurvedStem mid={[-0.16, 0.35, 0.08]} end={[-0.36, 0.64, 0.18]} radius={0.016} />
+            <CurvedStem mid={[0.18, 0.36, -0.04]} end={[0.38, 0.66, -0.05]} radius={0.016} />
+            <CurvedStem mid={[0.04, 0.26, 0.15]} end={[0.1, 0.44, 0.3]} radius={0.015} />
+            <CurvedStem mid={[-0.1, 0.32, -0.14]} end={[-0.22, 0.58, -0.24]} radius={0.015} />
+
+            <MonsteraLeaf position={[0, 0.76, 0.04]} rotation={[-0.78, 0.05, 0]} scale={0.95} color="#256236" />
+            <MonsteraLeaf position={[-0.36, 0.64, 0.18]} rotation={[-0.68, 0.58, 0.18]} scale={0.85} color="#2F7542" />
+            <MonsteraLeaf position={[0.38, 0.66, -0.05]} rotation={[-0.72, -0.58, -0.18]} scale={0.86} color="#2A6B3C" />
+            <MonsteraLeaf position={[0.1, 0.44, 0.3]} rotation={[-0.95, -0.12, 0.06]} scale={0.74} color="#347D47" />
+            <MonsteraLeaf position={[-0.22, 0.58, -0.24]} rotation={[-0.58, 2.55, 0.1]} scale={0.78} color="#225B32" />
+          </>
+        )}
+
+        {pot.variant === 'snake' && (
+          <>
+            <SnakeBlade position={[0, 0, 0]} rotation={[0.02, 0.1, 0]} height={1.0} width={0.18} twist={1} />
+            <SnakeBlade position={[-0.12, 0, 0.06]} rotation={[0.08, 0.45, 0.14]} height={0.88} width={0.16} twist={-1} />
+            <SnakeBlade position={[0.13, 0, -0.05]} rotation={[-0.06, -0.4, -0.13]} height={0.92} width={0.16} twist={1} />
+            <SnakeBlade position={[0.03, 0, 0.12]} rotation={[0.15, -0.2, -0.05]} height={0.76} width={0.15} twist={-1} />
+            <SnakeBlade position={[-0.08, 0, -0.1]} rotation={[-0.12, 0.65, 0.1]} height={0.8} width={0.15} twist={1} />
+            <SnakeBlade position={[0.18, 0, 0.08]} rotation={[0.1, -0.65, -0.18]} height={0.72} width={0.14} twist={-1} />
+            <SnakeBlade position={[-0.18, 0, -0.02]} rotation={[0.03, 0.95, 0.18]} height={0.7} width={0.14} twist={1} />
+          </>
+        )}
+      </group>
+
+      <Html position={[0, pot.labelY, 0]} center>
+        <button
+          type="button"
+          onClick={() => onSelect(pot.id)}
+          className={`whitespace-nowrap rounded-full border px-3 py-1 text-[11px] font-heading font-bold text-center transition-all shadow-sm backdrop-blur-md ${
+            selected
+              ? 'border-[#165236] bg-[#0E2E1E] text-[#ECF7ED] shadow-glow scale-105'
+              : 'border-[#165236]/25 bg-white/95 text-[#0E2E1E] hover:bg-[#A6DF74]'
+          }`}
+        >
+          {pot.name}
+        </button>
+      </Html>
     </group>
   );
 }
 
 export const HeroGarden3D: React.FC = () => {
-  const [selectedId, setSelectedId] = useState<string>('tulsi');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [zoomOffset, setZoomOffset] = useState(0);
+  const activePot = HERO_POTS.find((p) => p.id === selectedId) || null;
+
+  const handleSelectPot = (id: string | null) => {
+    setSelectedId(id);
+    setZoomOffset(0);
+  };
 
   return (
-    <div className="relative h-[460px] sm:h-[540px] lg:h-[calc(100vh-8.5rem)] min-h-[460px] w-full rounded-3xl overflow-hidden border border-forest-green/15 dark:border-sage-green/20 bg-gradient-to-b from-forest-green/20 via-sage-green/10 to-deep-green/40 dark:from-forest-green/45 dark:via-dark-card/75 dark:to-deep-green shadow-glass">
-      <Canvas shadows camera={{ position: [0, 2.0, 4.9], fov: 42 }} dpr={[1, 1.75]}>
-        <ambientLight intensity={0.65} />
+    <div className="relative h-[460px] sm:h-[520px] lg:h-[580px] xl:h-[620px] w-full rounded-3xl overflow-hidden border border-emerald-700/20 dark:border-sage-green/20 bg-[#DDF2DB] shadow-glass">
+      <Canvas
+        shadows
+        camera={{ position: [0, 1.85, 6.6], fov: 38 }}
+        dpr={[1, 1.75]}
+        onPointerMissed={() => handleSelectPot(null)}
+      >
+        <SunlitGardenBackdrop />
+        <fog attach="fog" args={['#CBEAC6', 10, 22]} />
+
+        <ambientLight intensity={0.85} />
         <directionalLight
-          position={[4, 6, 4]}
-          intensity={1.5}
+          position={[4.5, 7.5, 5]}
+          intensity={1.7}
+          color="#FFF7DC"
           castShadow
           shadow-mapSize-width={1024}
           shadow-mapSize-height={1024}
         />
-        <pointLight position={[-3, 3, -2]} intensity={0.5} color="#B6E388" />
+        <pointLight position={[-3.5, 3, -2]} intensity={0.55} color="#B6E388" />
 
-        {/* Wooden Balcony Deck Base */}
-        <mesh position={[0, -0.46, 0.1]} receiveShadow>
-          <cylinderGeometry args={[2.65, 2.8, 0.16, 48]} />
-          <meshStandardMaterial color="#1B3B2B" roughness={0.8} metalness={0.08} />
+        <mesh position={[0, -0.7, 0.12]} receiveShadow>
+          <cylinderGeometry args={[3.5, 3.7, 0.18, 48]} />
+          <meshStandardMaterial color="#7FA07A" roughness={0.92} />
         </mesh>
 
-        <Float speed={1.2} rotationIntensity={0.05} floatIntensity={0.12}>
-          <group>
-            {HERO_POTS.map((pot) => (
-              <FlowerPot
-                key={pot.id}
-                pot={pot}
-                selected={selectedId === pot.id}
-                onSelect={setSelectedId}
-              />
-            ))}
-          </group>
-        </Float>
+        {HERO_POTS.map((pot) => (
+          <FlowerPot
+            key={pot.id}
+            pot={pot}
+            selected={selectedId === pot.id}
+            onSelect={(id) => handleSelectPot(selectedId === id ? null : id)}
+          />
+        ))}
 
-        <FloatingBotanicalMotes />
-        <Sparkles count={36} scale={5} size={2.2} speed={0.35} color="#B6E388" />
-        <ContactShadows position={[0, -0.37, 0]} opacity={0.45} scale={7} blur={2.4} />
+        <CornerFerns />
+        <Sparkles count={28} scale={[6.5, 3.5, 4]} size={2.2} speed={0.28} opacity={0.75} color="#FFF4B8" />
+        <ContactShadows position={[0, -0.6, 0]} opacity={0.35} scale={9} blur={2.4} />
         <Environment preset="park" />
-        <OrbitControls
-          enablePan={false}
-          enableZoom={false}
-          minPolarAngle={Math.PI / 4}
-          maxPolarAngle={Math.PI / 2.1}
-          autoRotate
-          autoRotateSpeed={0.65}
-        />
+        <CameraRig activePot={activePot} zoomOffset={zoomOffset} />
       </Canvas>
 
-      <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2">
-        <div className="glass-pill rounded-full px-3.5 py-1.5 text-xs font-medium text-deep-green dark:text-cream">
-          Interactive 3D Scene &middot; Click any pot or drag to orbit
-        </div>
-        <div className="hidden sm:block rounded-full bg-deep-green/80 px-3 py-1.5 text-[11px] font-medium text-lime-accent border border-lime-accent/30">
-          Live WebGL Garden
-        </div>
+      <div className="absolute top-3.5 right-3.5 z-20 flex items-center gap-1.5 rounded-full bg-white/90 border border-emerald-700/20 p-1 shadow-sm backdrop-blur-md">
+        <button
+          type="button"
+          onClick={() => setZoomOffset((z) => Math.max(z - 0.65, -1.5))}
+          aria-label="Zoom in"
+          title="Zoom in"
+          className="flex h-7 w-7 items-center justify-center rounded-full text-[#0E2E1E] hover:bg-[#A6DF74] transition"
+        >
+          <ZoomIn className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setZoomOffset((z) => Math.min(z + 0.65, 2.0))}
+          aria-label="Zoom out"
+          title="Zoom out"
+          className="flex h-7 w-7 items-center justify-center rounded-full text-[#0E2E1E] hover:bg-[#A6DF74] transition"
+        >
+          <ZoomOut className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => handleSelectPot(null)}
+          aria-label="Reset camera view"
+          title="Reset view"
+          className="flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold text-[#0E2E1E] hover:bg-[#A6DF74] transition"
+        >
+          <RotateCcw className="h-3 w-3" />
+          Reset
+        </button>
       </div>
+
+      {!activePot && (
+        <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2">
+          <div className="rounded-full bg-white/90 border border-emerald-700/20 px-4 py-1.5 text-xs font-medium text-[#0E2E1E] backdrop-blur-md shadow-sm">
+            Move mouse to look around &middot; Drag to orbit/pan &middot; Scroll or click any plant to zoom
+          </div>
+        </div>
+      )}
+
+      <PlantDetailsOverlay activePot={activePot} onClose={() => handleSelectPot(null)} />
     </div>
   );
 };

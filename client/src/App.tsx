@@ -3,6 +3,7 @@ import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
+import { DashboardPage } from './pages/DashboardPage';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 
 export default function App() {
@@ -16,11 +17,7 @@ export default function App() {
         path="/dashboard"
         element={
           <ProtectedRoute>
-            <div className="min-h-screen flex items-center justify-center bg-cream dark:bg-dark-bg p-8">
-              <div className="glass-card rounded-3xl p-8 text-center">
-                <h1 className="font-heading text-2xl font-bold">Dashboard Shell Ready</h1>
-              </div>
-            </div>
+            <DashboardPage />
           </ProtectedRoute>
         }
       />

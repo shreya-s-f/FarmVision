@@ -14,29 +14,34 @@
   h4,
   h5,
   h6 {
-    font-family: 'Urbanist', sans-serif;
+    font-family: 'Urbanist', 'sans-serif';
+  }
+
+  p {
+    text-align: justify;
+    text-justify: inter-word;
   }
 }
 
 @layer components {
   .glass-card {
-    @apply bg-white/75 dark:bg-dark-card/75 backdrop-blur-xl border border-forest-green/10 dark:border-sage-green/15 shadow-glass;
+    @apply bg-white/80 dark:bg-dark-card/75 backdrop-blur-xl border border-emerald-700/15 dark:border-sage-green/15 shadow-glass;
   }
 
   .glass-pill {
-    @apply bg-forest-green/10 dark:bg-lime-accent/10 backdrop-blur-md border border-forest-green/20 dark:border-lime-accent/25;
+    @apply bg-emerald-500/15 dark:bg-lime-accent/10 backdrop-blur-md border border-emerald-600/25 dark:border-lime-accent/25;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-lime-accent text-deep-green font-semibold px-6 py-3 transition-all duration-300 hover:bg-lime-accent/90 hover:shadow-glow active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-forest-green to-emerald-600 dark:from-lime-accent dark:to-emerald-300 text-white dark:text-deep-green font-semibold px-6 py-3 shadow-md transition-all duration-300 hover:brightness-110 hover:shadow-glow active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-forest-green/25 dark:border-sage-green/30 bg-white/60 dark:bg-forest-green/35 text-deep-green dark:text-cream font-medium px-6 py-3 backdrop-blur-md transition-all duration-300 hover:border-lime-accent/60 hover:bg-forest-green/10 dark:hover:bg-forest-green/60 active:scale-[0.98];
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-emerald-700/25 dark:border-sage-green/30 bg-white/80 dark:bg-forest-green/35 text-deep-green dark:text-cream font-medium px-6 py-3 backdrop-blur-md transition-all duration-300 hover:border-emerald-600/50 hover:bg-emerald-100/70 dark:hover:bg-forest-green/60 active:scale-[0.98];
   }
 
   .input-field {
-    @apply w-full rounded-xl border border-forest-green/20 dark:border-sage-green/20 bg-white/80 dark:bg-deep-green/70 px-4 py-2.5 text-sm text-deep-green dark:text-cream placeholder:text-forest-green/45 dark:placeholder:text-sage-green/50 focus:outline-none focus:ring-2 focus:ring-lime-accent/70 focus:border-transparent transition;
+    @apply w-full rounded-xl border border-emerald-700/20 dark:border-sage-green/20 bg-white/85 dark:bg-deep-green/70 px-4 py-2.5 text-sm text-deep-green dark:text-cream placeholder:text-forest-green/50 dark:placeholder:text-sage-green/50 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 dark:focus:ring-lime-accent/70 focus:border-transparent transition;
   }
 }
 

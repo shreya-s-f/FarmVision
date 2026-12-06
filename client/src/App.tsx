@@ -5,6 +5,7 @@ import { RegisterPage } from './pages/RegisterPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { MySpacePage } from './pages/MySpacePage';
+import { Explorer3DPage } from './pages/Explorer3DPage';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 
 export default function App() {
@@ -30,6 +31,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+      <Route path="/explorer" element={<Explorer3DPage />} />
       <Route path="*" element={<HomePage />} />
     </Routes>
   );

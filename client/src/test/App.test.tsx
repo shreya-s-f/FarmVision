@@ -36,4 +36,20 @@ describe('HomePage & Auth Module', () => {
 
     expect(screen.getByRole('heading', { name: /Sign in to FarmVision 3D/i })).toBeInTheDocument();
   });
+
+  it('renders 3D Explorer with 2D fallback in headless test environment', () => {
+    localStorage.removeItem('fv_token');
+    render(
+      <ThemeProvider>
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/explorer']}>
+            <App />
+          </MemoryRouter>
+        </AuthProvider>
+      </ThemeProvider>
+    );
+
+    expect(screen.getByText(/2D Interactive Map Fallback/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Heritage Rose/i).length).toBeGreaterThan(0);
+  });
 });

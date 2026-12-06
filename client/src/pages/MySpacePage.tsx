@@ -1,31 +1,22 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Plus,
   Sprout,
   Tractor,
   Trash2,
-  Edit3,
   Upload,
   Search,
   CheckCircle2,
   AlertTriangle,
   ClipboardList,
+  X,
 } from 'lucide-react';
 import { AppShell } from '../components/layout/AppShell';
+import { PlantCard } from '../components/garden/PlantCard';
+import { EMPTY_PLANT_FORM, PLANT_PRESETS } from '../components/garden/plantPresets';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../services/api';
 import { CropZone, Farm, Garden, Plant } from '../types';
-
-const PLANT_PRESETS = [
-  { name: 'Rose', species: 'Rosa', category: 'flowers', potColor: '#B86B4B' },
-  { name: 'Jasmine', species: 'Jasminum', category: 'flowers', potColor: '#D8D4C5' },
-  { name: 'Hibiscus', species: 'Hibiscus rosa-sinensis', category: 'flowers', potColor: '#C25B4E' },
-  { name: 'Tulsi', species: 'Ocimum tenuiflorum', category: 'medicinal', potColor: '#B86B4B' },
-  { name: 'Aloe Vera', species: 'Aloe barbadensis', category: 'medicinal', potColor: '#4E6B5C' },
-  { name: 'Money Plant', species: 'Epipremnum aureum', category: 'indoor', potColor: '#D8D4C5' },
-  { name: 'Snake Plant', species: 'Dracaena trifasciata', category: 'indoor', potColor: '#244A38' },
-  { name: 'Marigold', species: 'Tagetes', category: 'flowers', potColor: '#B86B4B' },
-] as const;
 
 export const MySpacePage: React.FC = () => {
   const { user } = useAuth();
@@ -36,28 +27,18 @@ export const MySpacePage: React.FC = () => {
   const [gardens, setGardens] = useState<Garden[]>([]);
   const [plants, setPlants] = useState<Plant[]>([]);
   const [selectedGardenId, setSelectedGardenId] = useState<string>('');
+  const [filterGardenId, setFilterGardenId] = useState<string>('');
   const [gardenName, setGardenName] = useState('');
   const [gardenEnv, setGardenEnv] = useState<Garden['environmentType']>('balcony');
-
-  const [plantForm, setPlantForm] = useState({
-    name: '',
-    species: '',
-    category: 'flowers' as Plant['category'],
-    locationLabel: 'Balcony Shelf',
-    potType: 'terracotta' as Plant['potType'],
-    potColor: '#B86B4B',
-    healthStatus: 'healthy' as Plant['healthStatus'],
-    growthStage: 'vegetative' as Plant['growthStage'],
-    heightCm: 28,
-    wateringFrequencyDays: 2,
-    photoUrl: '',
-  });
+  const [plantForm, setPlantForm] = useState(EMPTY_PLANT_FORM);
   const [editingPlantId, setEditingPlantId] = useState<string | null>(null);
+  const [wateringPlantId, setWateringPlantId] = useState<string | null>(null);
 
   // Agriculture state
   const [farms, setFarms] = useState<Farm[]>([]);
   const [zones, setZones] = useState<CropZone[]>([]);
   const [selectedFarmId, setSelectedFarmId] = useState<string>('');
+  const [filterFarmId, setFilterFarmId] = useState<string>('');
   const [farmForm, setFarmForm] = useState({
     name: '',
     farmType: 'open_field' as Farm['farmType'],
@@ -81,50 +62,62 @@ export const MySpacePage: React.FC = () => {
 
   const [search, setSearch] = useState('');
   const [filterCategory, setFilterCategory] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [filterHealth, setFilterHealth] = useState('');
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const hasLoadedOnce = useRef(false);
 
   const loadData = useCallback(async () => {
-    setLoading(true);
+    if (!hasLoadedOnce.current) setInitialLoading(true);
     setError('');
     try {
       if (isGarden) {
+        const params = new URLSearchParams();
+        if (search) params.set('search', search);
+        if (filterCategory) params.set('category', filterCategory);
+        if (filterHealth) params.set('healthStatus', filterHealth);
+        if (filterGardenId) params.set('gardenId', filterGardenId);
+
         const [gRes, pRes] = await Promise.all([
           apiRequest<{ gardens: Garden[] }>('/gardens'),
-          apiRequest<{ plants: Plant[] }>(
-            `/gardens/plants?search=${encodeURIComponent(search)}&category=${encodeURIComponent(
-              filterCategory
-            )}`
-          ),
+          apiRequest<{ plants: Plant[] }>(`/gardens/plants?${params.toString()}`),
         ]);
         setGardens(gRes.gardens);
         setPlants(pRes.plants);
-        if (!selectedGardenId && gRes.gardens[0]) {
-          setSelectedGardenId(gRes.gardens[0]._id);
-        }
+        setSelectedGardenId((prev) =>
+          prev && gRes.gardens.some((g) => g._id === prev) ? prev : gRes.gardens[0]?._id || ''
+        );
       } else {
+        const params = new URLSearchParams();
+        if (search) params.set('search', search);
+        if (filterCategory) params.set('cropCategory', filterCategory);
+        if (filterHealth) params.set('healthStatus', filterHealth);
+        if (filterFarmId) params.set('farmId', filterFarmId);
+
         const [fRes, zRes] = await Promise.all([
           apiRequest<{ farms: Farm[] }>('/farms'),
-          apiRequest<{ zones: CropZone[] }>(
-            `/farms/zones?search=${encodeURIComponent(search)}&cropCategory=${encodeURIComponent(
-              filterCategory
-            )}`
-          ),
+          apiRequest<{ zones: CropZone[] }>(`/farms/zones?${params.toString()}`),
         ]);
         setFarms(fRes.farms);
         setZones(zRes.zones);
-        if (!selectedFarmId && fRes.farms[0]) {
-          setSelectedFarmId(fRes.farms[0]._id);
-        }
+        setSelectedFarmId((prev) =>
+          prev && fRes.farms.some((f) => f._id === prev) ? prev : fRes.farms[0]?._id || ''
+        );
       }
+      hasLoadedOnce.current = true;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load workspace data.');
     } finally {
-      setLoading(false);
+      setInitialLoading(false);
     }
-  }, [isGarden, search, filterCategory, selectedGardenId, selectedFarmId]);
+  }, [isGarden, search, filterCategory, filterHealth, filterGardenId, filterFarmId]);
+
+  useEffect(() => {
+    hasLoadedOnce.current = false;
+  }, [isGarden]);
 
   useEffect(() => {
     loadData();
@@ -146,7 +139,7 @@ export const MySpacePage: React.FC = () => {
       } else {
         setZoneForm((prev) => ({ ...prev, photoUrl: res.url }));
       }
-      setMessage('Photo uploaded securely.');
+      setMessage('Photo uploaded and attached to form. Click Add Plant to save.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Photo upload failed.');
     } finally {
@@ -172,38 +165,82 @@ export const MySpacePage: React.FC = () => {
     }
   };
 
+  const handleDeleteGarden = async (garden: Garden) => {
+    setError('');
+    try {
+      await apiRequest(`/gardens/${garden._id}`, { method: 'DELETE' });
+      if (filterGardenId === garden._id) setFilterGardenId('');
+      if (selectedGardenId === garden._id) setSelectedGardenId('');
+      setMessage(`Deleted garden "${garden.name}".`);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete garden.');
+    }
+  };
+
   const handleSavePlant = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedGardenId) {
-      setError('Create or select a virtual garden first.');
+    if (!plantForm.name.trim()) {
+      setError('Please enter a plant name.');
       return;
     }
     setError('');
+    setSubmitting(true);
     try {
       if (editingPlantId) {
         await apiRequest(`/gardens/plants/${editingPlantId}`, {
           method: 'PUT',
-          body: JSON.stringify({ ...plantForm, gardenId: selectedGardenId }),
+          body: JSON.stringify({
+            ...plantForm,
+            gardenId: selectedGardenId || undefined,
+          }),
         });
         setMessage(`Updated "${plantForm.name}".`);
         setEditingPlantId(null);
       } else {
-        await apiRequest('/gardens/plants', {
+        const res = await apiRequest<{ plant: Plant; garden?: Garden }>('/gardens/plants', {
           method: 'POST',
-          body: JSON.stringify({ ...plantForm, gardenId: selectedGardenId }),
+          body: JSON.stringify({
+            ...plantForm,
+            gardenId: selectedGardenId || undefined,
+            gardenName: gardenName.trim() || undefined,
+          }),
         });
-        setMessage(`Added "${plantForm.name}" to your garden & created watering schedule.`);
+        if (res.garden && !selectedGardenId) {
+          setSelectedGardenId(res.garden._id);
+        }
+        setMessage(`Added "${res.plant.name}" to your garden with an active watering schedule.`);
       }
-      setPlantForm((prev) => ({ ...prev, name: '', species: '', photoUrl: '' }));
+      setPlantForm(EMPTY_PLANT_FORM);
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save plant.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleWaterPlant = async (plant: Plant) => {
+    setWateringPlantId(plant._id);
+    setError('');
+    try {
+      await apiRequest(`/gardens/plants/${plant._id}/water`, { method: 'POST' });
+      setMessage(`Watered "${plant.name}" and logged care activity.`);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not log watering.');
+    } finally {
+      setWateringPlantId(null);
     }
   };
 
   const handleDeletePlant = async (id: string) => {
     try {
       await apiRequest(`/gardens/plants/${id}`, { method: 'DELETE' });
+      if (editingPlantId === id) {
+        setEditingPlantId(null);
+        setPlantForm(EMPTY_PLANT_FORM);
+      }
       setMessage('Plant removed.');
       await loadData();
     } catch (err) {
@@ -229,23 +266,38 @@ export const MySpacePage: React.FC = () => {
     }
   };
 
+  const handleDeleteFarm = async (farm: Farm) => {
+    setError('');
+    try {
+      await apiRequest(`/farms/${farm._id}`, { method: 'DELETE' });
+      if (filterFarmId === farm._id) setFilterFarmId('');
+      if (selectedFarmId === farm._id) setSelectedFarmId('');
+      setMessage(`Deleted farm "${farm.name}".`);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete farm.');
+    }
+  };
+
   const handleCreateZone = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedFarmId) {
-      setError('Create or select a farm first.');
-      return;
-    }
     setError('');
+    setSubmitting(true);
     try {
       await apiRequest('/farms/zones', {
         method: 'POST',
-        body: JSON.stringify({ ...zoneForm, farmId: selectedFarmId }),
+        body: JSON.stringify({
+          ...zoneForm,
+          farmId: selectedFarmId || undefined,
+        }),
       });
       setZoneForm((prev) => ({ ...prev, zoneName: '', cropName: '', photoUrl: '' }));
       setMessage('Crop zone registered with irrigation schedule.');
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create crop zone.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -279,26 +331,41 @@ export const MySpacePage: React.FC = () => {
     }
   };
 
+  const gardenMap = new Map(gardens.map((g) => [g._id, g.name]));
+
   return (
     <AppShell
       title={isGarden ? 'My Garden & Flower Pots' : 'My Farm & Crop Zones'}
       subtitle={
         isGarden
-          ? 'Create virtual gardens, register pots, and track every plant'
+          ? 'Create virtual gardens, register flower pots, water plants, and track every pot'
           : 'Organize farms, crop zones, planting dates, and field inspections'
       }
     >
       <div className="space-y-6">
         {message && (
-          <div className="flex items-center gap-2 rounded-2xl border border-lime-accent/40 bg-lime-accent/15 p-3.5 text-xs font-medium text-forest-green dark:text-lime-accent">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>{message}</span>
+          <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-600/35 bg-emerald-500/15 p-3.5 text-xs font-medium text-forest-green dark:text-lime-accent">
+            <span className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              {message}
+            </span>
+            <button type="button" onClick={() => setMessage('')} aria-label="Dismiss message">
+              <X className="h-3.5 w-3.5" />
+            </button>
           </div>
         )}
         {error && (
-          <div className="flex items-center gap-2 rounded-2xl border border-red-500/35 bg-red-500/10 p-3.5 text-xs text-red-700 dark:text-red-300">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>{error}</span>
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-2 rounded-2xl border border-red-500/35 bg-red-500/10 p-3.5 text-xs text-red-700 dark:text-red-300"
+          >
+            <span className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              {error}
+            </span>
+            <button type="button" onClick={() => setError('')} aria-label="Dismiss error">
+              <X className="h-3.5 w-3.5" />
+            </button>
           </div>
         )}
 
@@ -308,7 +375,7 @@ export const MySpacePage: React.FC = () => {
             <div className="lg:col-span-5 space-y-6">
               <form onSubmit={handleCreateGarden} className="glass-card rounded-3xl p-6 space-y-4">
                 <h2 className="font-heading text-lg font-bold flex items-center gap-2">
-                  <Sprout className="h-5 w-5 text-lime-accent" />
+                  <Sprout className="h-5 w-5 text-forest-green dark:text-lime-accent" />
                   1. Virtual Gardens ({gardens.length})
                 </h2>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -338,19 +405,44 @@ export const MySpacePage: React.FC = () => {
                 </button>
                 {gardens.length > 0 && (
                   <div className="flex flex-wrap gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setFilterGardenId('')}
+                      className={`rounded-full px-3 py-1 text-xs font-semibold border transition ${
+                        filterGardenId === ''
+                          ? 'bg-forest-green text-white dark:bg-lime-accent dark:text-deep-green border-transparent'
+                          : 'border-forest-green/20 dark:border-sage-green/20'
+                      }`}
+                    >
+                      All Gardens
+                    </button>
                     {gardens.map((g) => (
-                      <button
+                      <div
                         key={g._id}
-                        type="button"
-                        onClick={() => setSelectedGardenId(g._id)}
-                        className={`rounded-full px-3 py-1 text-xs font-semibold border transition ${
+                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold border transition ${
                           selectedGardenId === g._id
                             ? 'bg-lime-accent text-deep-green border-lime-accent'
                             : 'border-forest-green/20 dark:border-sage-green/20'
                         }`}
                       >
-                        {g.name} ({g.plantCount ?? 0})
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedGardenId(g._id);
+                            setFilterGardenId(g._id);
+                          }}
+                        >
+                          {g.name} ({g.plantCount ?? 0})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteGarden(g)}
+                          aria-label={`Delete garden ${g.name}`}
+                          className="ml-1 opacity-60 hover:opacity-100 hover:text-red-600"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
                     ))}
                   </div>
                 )}
@@ -364,13 +456,23 @@ export const MySpacePage: React.FC = () => {
                   {editingPlantId && (
                     <button
                       type="button"
-                      onClick={() => setEditingPlantId(null)}
-                      className="text-xs text-amber-500 underline"
+                      onClick={() => {
+                        setEditingPlantId(null);
+                        setPlantForm(EMPTY_PLANT_FORM);
+                      }}
+                      className="text-xs font-semibold text-amber-600 dark:text-amber-400 underline"
                     >
-                      Cancel
+                      Cancel Edit
                     </button>
                   )}
                 </div>
+
+                {gardens.length === 0 && (
+                  <p className="text-xs text-forest-green/75 dark:text-sage-green">
+                    Tip: You can add a plant directly—if you haven&apos;t created a garden yet,
+                    one will be created automatically for you.
+                  </p>
+                )}
 
                 {/* Quick Presets */}
                 <div className="flex flex-wrap gap-1.5">
@@ -385,9 +487,10 @@ export const MySpacePage: React.FC = () => {
                           species: preset.species,
                           category: preset.category,
                           potColor: preset.potColor,
+                          sunlightNeeds: preset.sunlightNeeds,
                         }))
                       }
-                      className="rounded-full bg-forest-green/10 dark:bg-lime-accent/10 px-2.5 py-1 text-[11px] font-medium hover:bg-lime-accent/25 transition"
+                      className="rounded-full bg-emerald-500/15 dark:bg-lime-accent/15 px-2.5 py-1 text-[11px] font-medium hover:bg-lime-accent/40 transition"
                     >
                       + {preset.name}
                     </button>
@@ -398,7 +501,7 @@ export const MySpacePage: React.FC = () => {
                   <input
                     type="text"
                     required
-                    placeholder="Plant name"
+                    placeholder="Plant name *"
                     value={plantForm.name}
                     onChange={(e) => setPlantForm((p) => ({ ...p, name: e.target.value }))}
                     className="input-field"
@@ -410,6 +513,19 @@ export const MySpacePage: React.FC = () => {
                     onChange={(e) => setPlantForm((p) => ({ ...p, species: e.target.value }))}
                     className="input-field"
                   />
+                  {gardens.length > 0 && (
+                    <select
+                      value={selectedGardenId}
+                      onChange={(e) => setSelectedGardenId(e.target.value)}
+                      className="input-field sm:col-span-2"
+                    >
+                      {gardens.map((g) => (
+                        <option key={g._id} value={g._id}>
+                          Garden: {g.name} ({g.environmentType.replace('_', ' ')})
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   <select
                     value={plantForm.category}
                     onChange={(e) =>
@@ -458,6 +574,34 @@ export const MySpacePage: React.FC = () => {
                     <option value="needs_attention">Needs Attention</option>
                     <option value="critical">Critical</option>
                   </select>
+                  <select
+                    value={plantForm.growthStage}
+                    onChange={(e) =>
+                      setPlantForm((p) => ({
+                        ...p,
+                        growthStage: e.target.value as Plant['growthStage'],
+                      }))
+                    }
+                    className="input-field"
+                  >
+                    <option value="seedling">Seedling</option>
+                    <option value="vegetative">Vegetative</option>
+                    <option value="budding">Budding</option>
+                    <option value="flowering">Flowering</option>
+                    <option value="fruiting">Fruiting</option>
+                    <option value="mature">Mature</option>
+                  </select>
+                  <input
+                    type="number"
+                    min={1}
+                    max={300}
+                    value={plantForm.heightCm}
+                    onChange={(e) =>
+                      setPlantForm((p) => ({ ...p, heightCm: Number(e.target.value) }))
+                    }
+                    placeholder="Height (cm)"
+                    className="input-field"
+                  />
                   <input
                     type="number"
                     min={1}
@@ -474,7 +618,11 @@ export const MySpacePage: React.FC = () => {
                   />
                   <label className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-forest-green/25 dark:border-sage-green/30 px-3 py-2 text-xs cursor-pointer hover:border-lime-accent">
                     <Upload className="h-3.5 w-3.5" />
-                    {uploadingPhoto ? 'Uploading...' : plantForm.photoUrl ? 'Photo Attached' : 'Upload Photo'}
+                    {uploadingPhoto
+                      ? 'Uploading...'
+                      : plantForm.photoUrl
+                      ? 'Change Photo'
+                      : 'Upload Photo'}
                     <input
                       type="file"
                       accept="image/*"
@@ -484,9 +632,38 @@ export const MySpacePage: React.FC = () => {
                   </label>
                 </div>
 
-                <button type="submit" className="btn-primary w-full text-sm">
+                {plantForm.photoUrl && (
+                  <div className="relative rounded-2xl overflow-hidden border border-emerald-700/20">
+                    <img
+                      src={plantForm.photoUrl}
+                      alt="Plant upload preview"
+                      className="h-36 w-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setPlantForm((p) => ({ ...p, photoUrl: '' }))}
+                      className="absolute top-2 right-2 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-black/85"
+                    >
+                      Remove Photo
+                    </button>
+                  </div>
+                )}
+
+                <textarea
+                  rows={2}
+                  placeholder="Care notes (optional)"
+                  value={plantForm.notes}
+                  onChange={(e) => setPlantForm((p) => ({ ...p, notes: e.target.value }))}
+                  className="input-field"
+                />
+
+                <button type="submit" disabled={submitting} className="btn-primary w-full text-sm">
                   <Plus className="h-4 w-4" />
-                  {editingPlantId ? 'Save Plant Changes' : 'Add Plant to Garden'}
+                  {submitting
+                    ? 'Saving...'
+                    : editingPlantId
+                    ? 'Save Plant Changes'
+                    : 'Add Plant to Garden'}
                 </button>
               </form>
             </div>
@@ -507,7 +684,7 @@ export const MySpacePage: React.FC = () => {
                 <select
                   value={filterCategory}
                   onChange={(e) => setFilterCategory(e.target.value)}
-                  className="input-field w-44"
+                  className="input-field w-40"
                 >
                   <option value="">All Categories</option>
                   <option value="flowers">Flowers</option>
@@ -517,85 +694,58 @@ export const MySpacePage: React.FC = () => {
                   <option value="vegetables">Vegetables</option>
                   <option value="medicinal">Medicinal</option>
                 </select>
+                <select
+                  value={filterHealth}
+                  onChange={(e) => setFilterHealth(e.target.value)}
+                  className="input-field w-40"
+                >
+                  <option value="">All Health</option>
+                  <option value="healthy">Healthy</option>
+                  <option value="needs_attention">Needs Attention</option>
+                  <option value="critical">Critical</option>
+                </select>
               </div>
 
-              {loading ? (
+              {initialLoading ? (
                 <div className="glass-card rounded-3xl p-8 text-center text-sm">Loading plants...</div>
               ) : plants.length === 0 ? (
                 <div className="glass-card rounded-3xl p-10 text-center space-y-2">
-                  <p className="font-heading text-lg font-bold">No plants registered yet</p>
-                  <p className="text-xs text-forest-green/75 dark:text-sage-green">
-                    Create a virtual garden and click a quick preset like Rose or Tulsi to begin.
+                  <p className="font-heading text-lg font-bold text-center">No plants found</p>
+                  <p className="text-xs text-center text-forest-green/75 dark:text-sage-green">
+                    Click a quick preset like Rose or Tulsi on the left and click &ldquo;Add Plant
+                    to Garden&rdquo; to register your first pot.
                   </p>
                 </div>
               ) : (
                 <div className="grid gap-4 sm:grid-cols-2">
                   {plants.map((plant) => (
-                    <div key={plant._id} className="glass-card rounded-3xl p-5 space-y-3">
-                      {plant.photoUrl && (
-                        <img
-                          src={plant.photoUrl}
-                          alt={plant.name}
-                          className="h-36 w-full rounded-2xl object-cover"
-                        />
-                      )}
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <h3 className="font-heading text-lg font-bold">{plant.name}</h3>
-                          <p className="text-xs text-forest-green/70 dark:text-sage-green">
-                            {plant.category} &middot; {plant.locationLabel}
-                          </p>
-                        </div>
-                        <span
-                          className={`rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${
-                            plant.healthStatus === 'healthy'
-                              ? 'bg-lime-accent/20 text-forest-green dark:text-lime-accent'
-                              : 'bg-amber-500/20 text-amber-500'
-                          }`}
-                        >
-                          {plant.healthStatus.replace('_', ' ')}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between text-xs text-forest-green/75 dark:text-sage-green pt-1">
-                        <span>
-                          {plant.potType} &middot; Water every {plant.wateringFrequencyDays}d
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingPlantId(plant._id);
-                              setSelectedGardenId(plant.gardenId);
-                              setPlantForm({
-                                name: plant.name,
-                                species: plant.species || '',
-                                category: plant.category,
-                                locationLabel: plant.locationLabel,
-                                potType: plant.potType,
-                                potColor: plant.potColor,
-                                healthStatus: plant.healthStatus,
-                                growthStage: plant.growthStage,
-                                heightCm: plant.heightCm,
-                                wateringFrequencyDays: plant.wateringFrequencyDays,
-                                photoUrl: plant.photoUrl || '',
-                              });
-                            }}
-                            aria-label={`Edit ${plant.name}`}
-                            className="rounded-lg p-1.5 hover:bg-forest-green/10"
-                          >
-                            <Edit3 className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeletePlant(plant._id)}
-                            aria-label={`Delete ${plant.name}`}
-                            className="rounded-lg p-1.5 text-red-500 hover:bg-red-500/10"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
+                    <PlantCard
+                      key={plant._id}
+                      plant={plant}
+                      gardenName={gardenMap.get(plant.gardenId)}
+                      watering={wateringPlantId === plant._id}
+                      onWater={handleWaterPlant}
+                      onEdit={(p) => {
+                        setEditingPlantId(p._id);
+                        setSelectedGardenId(p.gardenId);
+                        setPlantForm({
+                          name: p.name,
+                          species: p.species || '',
+                          category: p.category,
+                          locationLabel: p.locationLabel,
+                          potType: p.potType,
+                          potColor: p.potColor,
+                          healthStatus: p.healthStatus,
+                          growthStage: p.growthStage,
+                          heightCm: p.heightCm,
+                          wateringFrequencyDays: p.wateringFrequencyDays,
+                          sunlightNeeds: p.sunlightNeeds || 'Moderate morning sun',
+                          notes: p.notes || '',
+                          photoUrl: p.photoUrl || '',
+                        });
+                      }}
+                      onDelete={handleDeletePlant}
+                    />
                   ))}
                 </div>
               )}
@@ -607,7 +757,7 @@ export const MySpacePage: React.FC = () => {
             <div className="lg:col-span-5 space-y-6">
               <form onSubmit={handleCreateFarm} className="glass-card rounded-3xl p-6 space-y-4">
                 <h2 className="font-heading text-lg font-bold flex items-center gap-2">
-                  <Tractor className="h-5 w-5 text-lime-accent" />
+                  <Tractor className="h-5 w-5 text-forest-green dark:text-lime-accent" />
                   1. Agricultural Farms ({farms.length})
                 </h2>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -657,19 +807,44 @@ export const MySpacePage: React.FC = () => {
                 </button>
                 {farms.length > 0 && (
                   <div className="flex flex-wrap gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setFilterFarmId('')}
+                      className={`rounded-full px-3 py-1 text-xs font-semibold border transition ${
+                        filterFarmId === ''
+                          ? 'bg-forest-green text-white dark:bg-lime-accent dark:text-deep-green border-transparent'
+                          : 'border-forest-green/20 dark:border-sage-green/20'
+                      }`}
+                    >
+                      All Farms
+                    </button>
                     {farms.map((f) => (
-                      <button
+                      <div
                         key={f._id}
-                        type="button"
-                        onClick={() => setSelectedFarmId(f._id)}
-                        className={`rounded-full px-3 py-1 text-xs font-semibold border transition ${
+                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold border transition ${
                           selectedFarmId === f._id
                             ? 'bg-lime-accent text-deep-green border-lime-accent'
                             : 'border-forest-green/20 dark:border-sage-green/20'
                         }`}
                       >
-                        {f.name} ({f.zoneCount ?? 0} zones)
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedFarmId(f._id);
+                            setFilterFarmId(f._id);
+                          }}
+                        >
+                          {f.name} ({f.zoneCount ?? 0} zones)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteFarm(f)}
+                          aria-label={`Delete farm ${f.name}`}
+                          className="ml-1 opacity-60 hover:opacity-100 hover:text-red-600"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
                     ))}
                   </div>
                 )}
@@ -736,7 +911,7 @@ export const MySpacePage: React.FC = () => {
                   />
                   <label className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-forest-green/25 dark:border-sage-green/30 px-3 py-2 text-xs cursor-pointer">
                     <Upload className="h-3.5 w-3.5" />
-                    {uploadingPhoto ? 'Uploading...' : zoneForm.photoUrl ? 'Photo Attached' : 'Crop Photo'}
+                    {uploadingPhoto ? 'Uploading...' : zoneForm.photoUrl ? 'Change Photo' : 'Crop Photo'}
                     <input
                       type="file"
                       accept="image/*"
@@ -745,9 +920,16 @@ export const MySpacePage: React.FC = () => {
                     />
                   </label>
                 </div>
-                <button type="submit" className="btn-primary w-full text-sm">
+                {zoneForm.photoUrl && (
+                  <img
+                    src={zoneForm.photoUrl}
+                    alt="Crop upload preview"
+                    className="h-32 w-full rounded-2xl object-cover"
+                  />
+                )}
+                <button type="submit" disabled={submitting} className="btn-primary w-full text-sm">
                   <Plus className="h-4 w-4" />
-                  Register Crop Zone
+                  {submitting ? 'Saving...' : 'Register Crop Zone'}
                 </button>
               </form>
             </div>
@@ -766,21 +948,31 @@ export const MySpacePage: React.FC = () => {
 
               {zones.length === 0 ? (
                 <div className="glass-card rounded-3xl p-10 text-center space-y-2">
-                  <p className="font-heading text-lg font-bold">No crop zones registered yet</p>
-                  <p className="text-xs text-forest-green/75 dark:text-sage-green">
-                    Create a farm and add your first crop zone to track field health and inspections.
+                  <p className="font-heading text-lg font-bold text-center">
+                    No crop zones registered yet
+                  </p>
+                  <p className="text-xs text-center text-forest-green/75 dark:text-sage-green">
+                    Create a farm or register your first crop zone to track field health and
+                    inspections.
                   </p>
                 </div>
               ) : (
                 <div className="space-y-4">
                   {zones.map((zone) => (
                     <div key={zone._id} className="glass-card rounded-3xl p-5 space-y-3">
+                      {zone.photoUrl && (
+                        <img
+                          src={zone.photoUrl}
+                          alt={zone.cropName}
+                          className="h-36 w-full rounded-2xl object-cover"
+                        />
+                      )}
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <h3 className="font-heading text-lg font-bold">
                             {zone.zoneName} &mdash; {zone.cropName}
                           </h3>
-                          <p className="text-xs text-forest-green/70 dark:text-sage-green">
+                          <p className="text-xs text-left text-forest-green/70 dark:text-sage-green">
                             {zone.fieldLabel} &middot; Stage: {zone.growthStage.replace('_', ' ')} &middot; Planted{' '}
                             {new Date(zone.plantingDate).toLocaleDateString()}
                           </p>
@@ -789,7 +981,7 @@ export const MySpacePage: React.FC = () => {
                           <span
                             className={`rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${
                               zone.healthStatus === 'healthy'
-                                ? 'bg-lime-accent/20 text-forest-green dark:text-lime-accent'
+                                ? 'bg-emerald-500/20 text-forest-green dark:text-lime-accent'
                                 : 'bg-amber-500/20 text-amber-500'
                             }`}
                           >

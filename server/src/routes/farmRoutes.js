@@ -31,7 +31,6 @@ router.get('/zones', listCropZones);
 router.post(
   '/zones',
   [
-    body('farmId').notEmpty().withMessage('Farm ID is required'),
     body('zoneName').trim().isLength({ min: 1, max: 80 }).withMessage('Zone name is required'),
     body('cropName').trim().isLength({ min: 1, max: 80 }).withMessage('Crop name is required'),
   ],

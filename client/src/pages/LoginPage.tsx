@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Lock, Mail, Sprout, AlertCircle } from 'lucide-react';
 import { Logo } from '../components/common/Logo';
+import { BotanicalBackground } from '../components/common/BotanicalBackground';
 import { useAuth } from '../context/AuthContext';
 
 export const LoginPage: React.FC = () => {
@@ -35,8 +36,9 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-cream dark:bg-dark-bg bg-botanical-radial flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md space-y-6">
+    <div className="relative min-h-screen w-full bg-cream dark:bg-dark-bg bg-botanical-radial flex items-center justify-center px-4 py-12">
+      <BotanicalBackground variant="hero" />
+      <div className="relative z-10 w-full max-w-md space-y-6">
         <div className="flex justify-center">
           <Link to="/">
             <Logo />

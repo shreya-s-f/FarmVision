@@ -227,7 +227,7 @@ export const HeroGarden3D: React.FC = () => {
   const [selectedId, setSelectedId] = useState<string>('tulsi');
 
   return (
-    <div className="relative h-[420px] sm:h-[480px] lg:h-[540px] w-full rounded-3xl overflow-hidden border border-forest-green/15 dark:border-sage-green/20 bg-gradient-to-b from-forest-green/15 via-sage-green/10 to-deep-green/30 dark:from-forest-green/40 dark:via-dark-card/70 dark:to-deep-green shadow-glass">
+    <div className="relative h-[460px] sm:h-[540px] lg:h-[calc(100vh-8.5rem)] min-h-[460px] w-full rounded-3xl overflow-hidden border border-forest-green/15 dark:border-sage-green/20 bg-gradient-to-b from-forest-green/20 via-sage-green/10 to-deep-green/40 dark:from-forest-green/45 dark:via-dark-card/75 dark:to-deep-green shadow-glass">
       <Canvas shadows camera={{ position: [0, 2.0, 4.9], fov: 42 }} dpr={[1, 1.75]}>
         <ambientLight intensity={0.65} />
         <directionalLight

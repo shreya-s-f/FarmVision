@@ -3,7 +3,7 @@ import { Sprout, Sun, Droplets, Sparkles } from 'lucide-react';
 
 export const HeroFallback2D: React.FC = () => {
   return (
-    <div className="relative h-[420px] sm:h-[480px] lg:h-[540px] w-full rounded-3xl overflow-hidden border border-forest-green/15 dark:border-sage-green/20 bg-gradient-to-br from-forest-green/20 via-sage-green/15 to-deep-green/80 p-8 flex flex-col justify-between shadow-glass">
+    <div className="relative h-[460px] sm:h-[540px] lg:h-[calc(100vh-8.5rem)] min-h-[460px] w-full rounded-3xl overflow-hidden border border-forest-green/15 dark:border-sage-green/20 bg-gradient-to-br from-forest-green/20 via-sage-green/15 to-deep-green/80 p-8 flex flex-col justify-between shadow-glass">
       <div className="flex items-center justify-between">
         <span className="glass-pill rounded-full px-3 py-1 text-xs font-medium text-deep-green dark:text-lime-accent">
           2D Botanical Preview

@@ -20,6 +20,7 @@ import {
   Moon,
 } from 'lucide-react';
 import { Logo } from '../common/Logo';
+import { BotanicalBackground } from '../common/BotanicalBackground';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { AppMode } from '../../types';
@@ -188,9 +189,10 @@ export const AppShell: React.FC<AppShellProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-cream dark:bg-dark-bg text-deep-green dark:text-cream flex">
+    <div className="relative min-h-screen w-full bg-cream dark:bg-dark-bg text-deep-green dark:text-cream flex">
+      <BotanicalBackground variant="app" />
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-72 shrink-0 border-r border-forest-green/10 dark:border-sage-green/15 bg-white/60 dark:bg-deep-green/70 backdrop-blur-xl">
+      <aside className="relative z-10 hidden lg:block w-72 shrink-0 border-r border-forest-green/10 dark:border-sage-green/15 bg-white/60 dark:bg-deep-green/70 backdrop-blur-xl">
         {sidebarContent}
       </aside>
 
@@ -208,8 +210,8 @@ export const AppShell: React.FC<AppShellProps> = ({
       )}
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 border-b border-forest-green/10 dark:border-sage-green/15 bg-cream/85 dark:bg-dark-bg/85 backdrop-blur-xl px-4 py-4 sm:px-8">
+      <div className="relative z-10 flex-1 flex flex-col min-w-0">
+        <header className="sticky top-0 z-30 border-b border-forest-green/10 dark:border-sage-green/15 bg-cream/85 dark:bg-dark-bg/85 backdrop-blur-xl px-4 py-4 sm:px-8 lg:px-10">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <button
@@ -253,7 +255,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 xl:px-10 w-full">{children}</main>
       </div>
     </div>
   );

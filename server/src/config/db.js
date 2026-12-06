@@ -1,8 +1,12 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import mongoose from 'mongoose';
 import { env } from './env.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DEV_DB_PATH = path.resolve(__dirname, '../../.mongodb-data');
 
 let memoryServer = null;
 
@@ -30,11 +34,25 @@ export async function connectDB() {
     } catch {
       const { MongoMemoryServer } = await import('mongodb-memory-server');
       const systemBinary = findCachedMongodBinary();
-      memoryServer = await MongoMemoryServer.create(
-        systemBinary ? { binary: { systemBinary } } : {}
-      );
+      const baseOpts = systemBinary ? { binary: { systemBinary } } : {};
+
+      if (env.nodeEnv !== 'test') {
+        try {
+          fs.mkdirSync(DEV_DB_PATH, { recursive: true });
+          memoryServer = await MongoMemoryServer.create({
+            ...baseOpts,
+            instance: { dbPath: DEV_DB_PATH, storageEngine: 'wiredTiger' },
+          });
+          console.log('Local MongoDB unavailable; started persistent dev MongoDB instance.');
+        } catch {
+          memoryServer = await MongoMemoryServer.create(baseOpts);
+          console.log('Local MongoDB unavailable; started in-memory MongoDB instance.');
+        }
+      } else {
+        memoryServer = await MongoMemoryServer.create(baseOpts);
+      }
+
       uri = memoryServer.getUri();
-      console.log('Local MongoDB unavailable; started in-memory MongoDB instance.');
     }
   }
 

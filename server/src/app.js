@@ -8,6 +8,9 @@ import { fileURLToPath } from 'url';
 import { env } from './config/env.js';
 import authRoutes from './routes/authRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
+import gardenRoutes from './routes/gardenRoutes.js';
+import farmRoutes from './routes/farmRoutes.js';
+import uploadRoutes from './routes/uploadRoutes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -53,6 +56,9 @@ export function createApp() {
 
   app.use('/api/auth', authRoutes);
   app.use('/api/dashboard', dashboardRoutes);
+  app.use('/api/gardens', gardenRoutes);
+  app.use('/api/farms', farmRoutes);
+  app.use('/api/uploads', uploadRoutes);
 
   app.use((err, _req, res, _next) => {
     const status = err.status || 500;

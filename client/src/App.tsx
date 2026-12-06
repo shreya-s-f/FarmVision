@@ -9,6 +9,10 @@ import { Explorer3DPage } from './pages/Explorer3DPage';
 import { PlantDoctorPage } from './pages/PlantDoctorPage';
 import { CarePlannerPage } from './pages/CarePlannerPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
+import { WeatherPage } from './pages/WeatherPage';
+import { KnowledgePage } from './pages/KnowledgePage';
+import { NotificationsPage } from './pages/NotificationsPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 
 export default function App() {
@@ -56,6 +60,31 @@ export default function App() {
         element={
           <ProtectedRoute>
             <AnalyticsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/weather"
+        element={
+          <ProtectedRoute>
+            <WeatherPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/knowledge" element={<KnowledgePage />} />
+      <Route
+        path="/notifications"
+        element={
+          <ProtectedRoute>
+            <NotificationsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <SettingsPage />
           </ProtectedRoute>
         }
       />

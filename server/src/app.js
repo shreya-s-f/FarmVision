@@ -14,6 +14,9 @@ import uploadRoutes from './routes/uploadRoutes.js';
 import doctorRoutes from './routes/doctorRoutes.js';
 import careRoutes from './routes/careRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
+import weatherRoutes from './routes/weatherRoutes.js';
+import knowledgeRoutes from './routes/knowledgeRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -65,6 +68,9 @@ export function createApp() {
   app.use('/api/doctor', doctorRoutes);
   app.use('/api/care', careRoutes);
   app.use('/api/analytics', analyticsRoutes);
+  app.use('/api/weather', weatherRoutes);
+  app.use('/api/knowledge', knowledgeRoutes);
+  app.use('/api/notifications', notificationRoutes);
 
   app.use((err, _req, res, _next) => {
     const status = err.status || 500;

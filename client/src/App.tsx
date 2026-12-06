@@ -6,6 +6,7 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { MySpacePage } from './pages/MySpacePage';
 import { Explorer3DPage } from './pages/Explorer3DPage';
+import { PlantDoctorPage } from './pages/PlantDoctorPage';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 
 export default function App() {
@@ -32,6 +33,14 @@ export default function App() {
         }
       />
       <Route path="/explorer" element={<Explorer3DPage />} />
+      <Route
+        path="/doctor"
+        element={
+          <ProtectedRoute>
+            <PlantDoctorPage />
+          </ProtectedRoute>
+        }
+      />
       <Route path="*" element={<HomePage />} />
     </Routes>
   );

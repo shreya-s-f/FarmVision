@@ -29,5 +29,6 @@ npm run dev
 ```
 
 - Frontend runs on `http://localhost:5173`
-- Backend API runs on `http://localhost:5000`
+- Backend API runs on `http://localhost:5055` (configurable via `PORT` in `server/.env` and `VITE_API_PROXY` in `client`)
+- Local dev database persists automatically to `server/.mongodb-data` when no external `MONGODB_URI` daemon is running
 - Tests: `npm test`

@@ -26,3 +26,4 @@ Thumbs.db
 .vscode/
 coverage/
 *.tsbuildinfo
+server/.mongodb-data/

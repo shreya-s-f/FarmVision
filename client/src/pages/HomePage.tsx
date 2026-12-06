@@ -17,7 +17,6 @@ import {
   Leaf,
   Droplets,
   ShieldAlert,
-  Sun,
 } from 'lucide-react';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
@@ -178,7 +177,7 @@ export const HomePage: React.FC = () => {
                 </span>
               </h1>
 
-              <p className="hero-stagger max-w-2xl text-base sm:text-lg xl:text-xl leading-relaxed text-forest-green/85 dark:text-sage-green/90">
+              <p className="hero-stagger max-w-2xl text-base sm:text-lg xl:text-xl leading-relaxed text-justify text-forest-green/85 dark:text-sage-green/90">
                 Whether you own two flower pots or twenty acres of farmland, FarmVision 3D helps
                 you grow smarter with interactive 3D gardens, AI plant health analysis, smart care
                 calendars, and live growth analytics.
@@ -200,10 +199,10 @@ export const HomePage: React.FC = () => {
                   whileHover={{ y: -3 }}
                   className="glass-card rounded-2xl p-4 transition-shadow hover:shadow-glow"
                 >
-                  <p className="font-heading text-xl sm:text-2xl font-bold text-forest-green dark:text-lime-accent">
+                  <p className="font-heading text-xl sm:text-2xl font-bold text-left text-forest-green dark:text-lime-accent">
                     2 Modes
                   </p>
-                  <p className="text-xs text-forest-green/75 dark:text-sage-green">
+                  <p className="text-xs text-left text-forest-green/75 dark:text-sage-green">
                     Home &amp; Farm
                   </p>
                 </motion.div>
@@ -211,10 +210,10 @@ export const HomePage: React.FC = () => {
                   whileHover={{ y: -3 }}
                   className="glass-card rounded-2xl p-4 transition-shadow hover:shadow-glow"
                 >
-                  <p className="font-heading text-xl sm:text-2xl font-bold text-forest-green dark:text-lime-accent">
+                  <p className="font-heading text-xl sm:text-2xl font-bold text-left text-forest-green dark:text-lime-accent">
                     3D Live
                   </p>
-                  <p className="text-xs text-forest-green/75 dark:text-sage-green">
+                  <p className="text-xs text-left text-forest-green/75 dark:text-sage-green">
                     Three.js Scenes
                   </p>
                 </motion.div>
@@ -222,10 +221,10 @@ export const HomePage: React.FC = () => {
                   whileHover={{ y: -3 }}
                   className="glass-card rounded-2xl p-4 transition-shadow hover:shadow-glow"
                 >
-                  <p className="font-heading text-xl sm:text-2xl font-bold text-forest-green dark:text-lime-accent">
+                  <p className="font-heading text-xl sm:text-2xl font-bold text-left text-forest-green dark:text-lime-accent">
                     Gemini AI
                   </p>
-                  <p className="text-xs text-forest-green/75 dark:text-sage-green">
+                  <p className="text-xs text-left text-forest-green/75 dark:text-sage-green">
                     Plant Doctor
                   </p>
                 </motion.div>
@@ -233,25 +232,6 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="lg:col-span-7 xl:col-span-7 relative">
-              {/* Floating Live Botanical Badges around 3D Viewport */}
-              <motion.div
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="hidden sm:flex absolute -top-4 right-6 z-20 items-center gap-2 rounded-2xl glass-card px-4 py-2.5 text-xs font-semibold shadow-glow"
-              >
-                <Sun className="h-4 w-4 text-amber-400" />
-                <span>Real-time Sunlight &amp; Canopy Physics</span>
-              </motion.div>
-
-              <motion.div
-                animate={{ y: [0, 8, 0] }}
-                transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut' }}
-                className="hidden sm:flex absolute -bottom-3 left-6 z-20 items-center gap-2 rounded-2xl glass-card px-4 py-2.5 text-xs font-semibold"
-              >
-                <Droplets className="h-4 w-4 text-sky-400" />
-                <span>Smart Hydration &amp; Growth Tracking</span>
-              </motion.div>
-
               <WebGLErrorBoundary fallback={<HeroFallback2D />}>
                 {webglReady ? (
                   <Suspense fallback={<HeroFallback2D />}>
@@ -298,7 +278,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* HOME GARDENING & AGRICULTURE MODES */}
-      <section id="home-garden" className="relative z-10 w-full py-20 bg-forest-green/5 dark:bg-deep-green/45">
+      <section id="home-garden" className="relative z-10 w-full py-20 bg-mint-soft/55 dark:bg-deep-green/45">
         <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
           <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
             <span className="text-xs font-bold uppercase tracking-[0.2em] text-forest-green dark:text-lime-accent">
@@ -453,7 +433,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* PLATFORM BENEFITS */}
-      <section className="relative z-10 w-full py-20 bg-forest-green/5 dark:bg-deep-green/40">
+      <section className="relative z-10 w-full py-20 bg-mint-soft/55 dark:bg-deep-green/40">
         <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
           <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
             <span className="text-xs font-bold uppercase tracking-[0.2em] text-forest-green dark:text-lime-accent">
@@ -515,7 +495,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* TESTIMONIALS */}
-      <section className="relative z-10 w-full py-20 bg-forest-green/5 dark:bg-deep-green/40">
+      <section className="relative z-10 w-full py-20 bg-mint-soft/55 dark:bg-deep-green/40">
         <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
           <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
             <span className="text-xs font-bold uppercase tracking-[0.2em] text-forest-green dark:text-lime-accent">
@@ -555,7 +535,7 @@ export const HomePage: React.FC = () => {
             <h2 className="font-heading text-3xl sm:text-4xl xl:text-5xl font-bold">
               Ready to Build Your Living 3D Garden?
             </h2>
-            <p className="mx-auto max-w-2xl text-sm sm:text-base text-forest-green/80 dark:text-sage-green">
+            <p className="mx-auto max-w-2xl text-sm sm:text-base text-justify text-forest-green/80 dark:text-sage-green">
               Join FarmVision 3D to organize flower pots, monitor agricultural crop zones, and
               receive intelligent plant-care guidance every day.
             </p>

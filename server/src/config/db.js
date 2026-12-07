@@ -1,12 +1,8 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import mongoose from 'mongoose';
 import { env } from './env.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DEV_DB_PATH = path.resolve(__dirname, '../../.mongodb-data');
 
 let memoryServer = null;
 
@@ -24,36 +20,31 @@ export async function connectDB() {
     return mongoose.connection;
   }
 
+  mongoose.set('bufferTimeoutMS', 5000);
   let uri = env.mongodbUri;
 
   if (env.useInMemoryDb && env.nodeEnv !== 'production') {
-    try {
-      await mongoose.connect(uri, { serverSelectionTimeoutMS: 1500 });
-      console.log(`MongoDB connected: ${uri}`);
-      return mongoose.connection;
-    } catch {
-      const { MongoMemoryServer } = await import('mongodb-memory-server');
-      const systemBinary = findCachedMongodBinary();
-      const baseOpts = systemBinary ? { binary: { systemBinary } } : {};
-
-      if (env.nodeEnv !== 'test') {
+    if (env.nodeEnv !== 'test') {
+      // Try connecting to local MongoDB (e.g. dev:db on 27017) with brief retries on cold boot
+      for (let attempt = 1; attempt <= 4; attempt++) {
         try {
-          fs.mkdirSync(DEV_DB_PATH, { recursive: true });
-          memoryServer = await MongoMemoryServer.create({
-            ...baseOpts,
-            instance: { dbPath: DEV_DB_PATH, storageEngine: 'wiredTiger' },
-          });
-          console.log('Local MongoDB unavailable; started persistent dev MongoDB instance.');
+          await mongoose.connect(uri, { serverSelectionTimeoutMS: 1200 });
+          console.log(`MongoDB connected: ${uri}`);
+          return mongoose.connection;
         } catch {
-          memoryServer = await MongoMemoryServer.create(baseOpts);
-          console.log('Local MongoDB unavailable; started in-memory MongoDB instance.');
+          if (attempt < 4) {
+            await new Promise((r) => setTimeout(r, 800));
+          }
         }
-      } else {
-        memoryServer = await MongoMemoryServer.create(baseOpts);
       }
-
-      uri = memoryServer.getUri();
     }
+
+    const { MongoMemoryServer } = await import('mongodb-memory-server');
+    const systemBinary = findCachedMongodBinary();
+    const baseOpts = systemBinary ? { binary: { systemBinary } } : {};
+    memoryServer = await MongoMemoryServer.create(baseOpts);
+    uri = memoryServer.getUri();
+    console.log('Local MongoDB unavailable; started fallback in-memory MongoDB instance.');
   }
 
   await mongoose.connect(uri);

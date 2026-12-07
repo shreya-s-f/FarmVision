@@ -73,3 +73,12 @@ npm run dev                          # Client: http://localhost:5173 | API: http
 
 ### 7. 3D Garden & Farm Explorer Page
 ![3D Garden and Farm Explorer Page](outputs/07-3d-garden-explorer.jpg)
+
+### 8. AI Plant Doctor Page
+![AI Plant Doctor Page](outputs/08-ai-plant-doctor.jpg)
+
+### 9. Growth Analytics & Progress Page
+![Growth Analytics and Progress Page](outputs/09-growth-analytics-progress.jpg)
+
+### 10. Plant Knowledge Hub Page
+![Plant Knowledge Hub Page](outputs/10-knowledge-hub.jpg)

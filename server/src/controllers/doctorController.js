@@ -1,8 +1,10 @@
 import { PlantAnalysis } from '../models/PlantAnalysis.js';
 import { Notification } from '../models/Notification.js';
 import { storeUploadedImage } from '../services/uploadService.js';
+import { env } from '../config/env.js';
 import {
   analyzePlantImageWithGemini,
+  askPlantAssistantWithGemini,
   isGeminiConfigured,
 } from '../services/geminiService.js';
 
@@ -11,6 +13,7 @@ export function getDoctorStatus(_req, res) {
     success: true,
     configured: isGeminiConfigured(),
     provider: 'google-gemini',
+    model: env.geminiModel,
   });
 }
 
@@ -59,6 +62,32 @@ export async function analyzePlant(req, res, next) {
     });
 
     res.status(201).json({ success: true, report });
+  } catch (err) {
+    if (err.code === 'AI_NOT_CONFIGURED') {
+      return res.status(503).json({
+        success: false,
+        code: 'AI_NOT_CONFIGURED',
+        message: err.message,
+      });
+    }
+    next(err);
+  }
+}
+
+export async function askPlantAssistant(req, res, next) {
+  try {
+    const question = (req.body.question || '').trim();
+    if (!question) {
+      return res.status(400).json({ success: false, message: 'Please enter a plant care question' });
+    }
+
+    const asker = req.app.locals.plantAssistant || askPlantAssistantWithGemini;
+    const result = await asker({
+      question,
+      plantContext: (req.body.plantContext || '').trim(),
+    });
+
+    res.json({ success: true, ...result });
   } catch (err) {
     if (err.code === 'AI_NOT_CONFIGURED') {
       return res.status(503).json({

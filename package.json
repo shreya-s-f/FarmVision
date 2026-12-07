@@ -4,7 +4,8 @@
   "private": true,
   "description": "FarmVision 3D - Smart Gardening & Agriculture Ecosystem",
   "scripts": {
-    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev": "concurrently \"npm run dev:db\" \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:db": "npm --prefix server run dev:db",
     "dev:client": "npm --prefix client run dev",
     "dev:server": "npm --prefix server run dev",
     "build": "npm --prefix client run build",

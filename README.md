@@ -15,3 +15,18 @@
 - **Growth Analytics & Progress Timeline**: Track logged height, leaf count, health score charts (Weekly / Monthly), completed care activity, and a real photo progress gallery.
 - **Weather & Microclimate Advice**: Local forecast and actionable garden protection alerts (heat, humidity, wind, rain) powered by OpenWeatherMap with Open-Meteo fallback.
 - **Plant Knowledge Hub & Notifications**: Searchable botanical guides across 10 topics plus read/unread activity notifications and Dark Botanical / Light Cream theme switching.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| --- | --- |
+| **Frontend** | React 18, TypeScript, Vite 5, React Router v6, Tailwind CSS |
+| **3D & Motion** | Three.js, React Three Fiber (`@react-three/fiber`, `@react-three/drei`), Framer Motion, GSAP |
+| **Charts & Icons** | Recharts, Lucide React |
+| **Backend** | Node.js, Express 4, JWT (`jsonwebtoken`), `bcryptjs`, Helmet, CORS, Express Rate Limit, Express Validator |
+| **Database** | MongoDB, Mongoose 8 (plus persistent local `mongodb-memory-server` runner for dev/tests) |
+| **AI & External APIs** | Google Gemini API (`@google/generative-ai`, `gemini-2.5-flash-lite`), OpenWeatherMap API / Open-Meteo API |
+| **Media & Uploads** | Multer, Cloudinary (optional) or local `/uploads` |
+| **Testing** | Vitest, React Testing Library, Supertest |

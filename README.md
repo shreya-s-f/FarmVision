@@ -48,3 +48,22 @@ cp server/.env.example server/.env   # Add GEMINI_API_KEY (and optional OPENWEAT
 npm run install:all
 npm run dev                          # Client: http://localhost:5173 | API: http://localhost:5055 | DB: 27017
 ```
+
+---
+
+## Outputs
+
+### 1. Home Page — Hero & Interactive 3D Garden Preview
+![Home Page Hero 3D Garden](outputs/01-home-page-hero-3d-garden.jpg)
+
+### 2. Home Page — About & Dual Mode (Home Garden / Agriculture)
+![Home Page Dual Mode Switcher](outputs/02-home-page-dual-mode.jpg)
+
+### 3. Home Page — Platform Benefits Overview
+![Home Page Platform Benefits](outputs/03-home-page-platform-benefits.jpg)
+
+### 4. Dashboard Page — Home Garden Mode
+![Dashboard Home Garden Mode](outputs/04-dashboard-home-garden.jpg)
+
+### 5. Dashboard Page — Agriculture (Farm) Mode
+![Dashboard Agriculture Mode](outputs/05-dashboard-agriculture-farm.jpg)

@@ -67,3 +67,9 @@ npm run dev                          # Client: http://localhost:5173 | API: http
 
 ### 5. Dashboard Page — Agriculture (Farm) Mode
 ![Dashboard Agriculture Mode](outputs/05-dashboard-agriculture-farm.jpg)
+
+### 6. My Garden & Flower Pots Page
+![My Garden and Flower Pots Page](outputs/06-my-garden-flower-pots.jpg)
+
+### 7. 3D Garden & Farm Explorer Page
+![3D Garden and Farm Explorer Page](outputs/07-3d-garden-explorer.jpg)

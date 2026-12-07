@@ -1,34 +1,17 @@
-# FarmVision 3D — Smart Gardening & Agriculture Ecosystem
+# FarmVision 3D
 
 > **Grow Smarter. Live Greener.**  
-> *"Whether you own two flower pots or twenty acres of farmland, FarmVision 3D helps you grow smarter."*
+> *A dual-mode 3D smart gardening and agriculture web application for managing balcony flower pots, home gardens, and multi-zone farms.*
 
-## Implemented Modules
+---
 
-1. **Cinematic Home Page**: Three.js / React Three Fiber 3D Hero Garden, GSAP & Framer Motion animations, parallax botanical accents, dual-mode showcase, and 2D WebGL fallback.
-2. **Authentication & Profile Security**: JWT auth, `bcryptjs` password hashing, forgot/reset password flow, protected routes, and user profile management.
-3. **Dual-Mode Dashboard**: Instant switch between **Home Garden Mode** and **Agriculture Mode** with real MongoDB-aggregated KPIs, empty states, care tasks, and AI summary.
-4. **My Garden & My Farm**: Full CRUD for virtual gardens, flower pots, agricultural farms, crop zones, inspection logs, and secure image uploads (Cloudinary or local `/uploads`).
-5. **Interactive 3D Garden & Farm Explorer**: Live React Three Fiber twin synced to registered plants & crop zones, watering particle animations, lighting modes, and 3D pot repositioning.
-6. **AI Plant Doctor**: Google Gemini vision integration for leaf/flower/stem/crop photos with uncertainty disclaimers, configuration status check, and MongoDB history.
-7. **Smart Care Planner**: Per-plant watering, fertilizing, sunlight, pruning, and repotting reminders, 7-day care calendar, task completion logs, and missed-task alerts.
-8. **Growth Analytics**: Recharts height/health trends, care activity charts, and progress photo comparison timelines based strictly on logged user records.
-9. **Weather & Environment**: OpenWeatherMap / Open-Meteo integration with heat, humidity, rain, and wind plant-care recommendations.
-10. **Plant Knowledge Hub**: Searchable, category-filtered guides across 10 gardening and sustainable farming topics.
-11. **Notifications Center**: Read/unread tracking for watering, missed tasks, AI scan completion, and broadcasts.
-12. **Profile & Settings**: Theme switching (Dark Botanical / Light Cream), avatar upload, location & preferences, password updates.
-13. **Admin Control Center**: Role-protected platform metrics, user suspension/activation, knowledge CMS, and system broadcasts.
+## Features
 
-## Setup & Local Development
-
-```bash
-cp server/.env.example server/.env
-cp client/.env.example client/.env
-npm run install:all
-npm run dev
-```
-
-- Frontend runs on `http://localhost:5173`
-- Backend API runs on `http://localhost:5055` (configurable via `PORT` in `server/.env` and `VITE_API_PROXY` in `client`)
-- Local dev database persists automatically to `server/.mongodb-data` when no external `MONGODB_URI` daemon is running
-- Tests: `npm test`
+- **Interactive 3D Botanical Hero & Explorer**: Live Three.js / React Three Fiber 3D plants (`Crimson Rose`, `Monstera Deliciosa`, `Snake Plant`), mouse hover look-around, drag orbit/pan, zoom controls, lighting modes (`Morning`, `Noon`, `Sunset`), 3D watering animations, and pot/zone placement editing.
+- **Dual Ecosystem Mode**: Switch seamlessly between **Home Garden Mode** (balconies, terraces, flower pots, indoor herbs) and **Agriculture Mode** (crop zones, fields, polyhouses, and farm inspections) under one account.
+- **My Garden & My Farm Management**: Create virtual gardens or farms, add plants/crop zones with quick botanical presets, upload real photos, filter by category or health status, and log watering in one click.
+- **AI Plant Doctor (Google Gemini)**: Upload leaf, flower, stem, or crop photos for structured AI health triage (possible issue, severity, possible causes, next steps) plus a live **AI Plant-Care Assistant** Q&A chat.
+- **Smart Care Planner**: Create custom watering, fertilizing, pruning, sunlight, repotting, and pest-check reminders, auto-sync schedules from registered plants, view a 7-day calendar, and mark tasks complete.
+- **Growth Analytics & Progress Timeline**: Track logged height, leaf count, health score charts (Weekly / Monthly), completed care activity, and a real photo progress gallery.
+- **Weather & Microclimate Advice**: Local forecast and actionable garden protection alerts (heat, humidity, wind, rain) powered by OpenWeatherMap with Open-Meteo fallback.
+- **Plant Knowledge Hub & Notifications**: Searchable botanical guides across 10 topics plus read/unread activity notifications and Dark Botanical / Light Cream theme switching.

@@ -41,30 +41,33 @@ export async function fetchWeatherForCity(cityInput) {
   const city = (cityInput || '').trim() || 'Pune';
 
   if (env.openWeatherApiKey) {
-    const owUrl = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(
-      city
-    )}&units=metric&appid=${env.openWeatherApiKey}`;
-    const res = await fetch(owUrl);
-    if (!res.ok) {
-      throw Object.assign(new Error(`Weather lookup failed for "${city}"`), { status: 502 });
+    try {
+      const owUrl = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(
+        city
+      )}&units=metric&appid=${env.openWeatherApiKey}`;
+      const res = await fetch(owUrl, { signal: AbortSignal.timeout(8000) });
+      if (res.ok) {
+        const data = await res.json();
+        const metrics = {
+          location: `${data.name}, ${data.sys?.country || ''}`.trim(),
+          temperatureC: Math.round(data.main?.temp ?? 0),
+          humidity: Math.round(data.main?.humidity ?? 0),
+          windKmh: Math.round((data.wind?.speed ?? 0) * 3.6),
+          rainMm: Number(data.rain?.['1h'] || data.rain?.['3h'] || 0),
+          condition: data.weather?.[0]?.description || 'Clear',
+          provider: 'openweathermap',
+        };
+        return { ...metrics, ...buildPlantCareAdvice(metrics) };
+      }
+    } catch {
+      // Fall through to Open-Meteo if OpenWeatherMap fails or key is still activating
     }
-    const data = await res.json();
-    const metrics = {
-      location: `${data.name}, ${data.sys?.country || ''}`.trim(),
-      temperatureC: Math.round(data.main?.temp ?? 0),
-      humidity: Math.round(data.main?.humidity ?? 0),
-      windKmh: Math.round((data.wind?.speed ?? 0) * 3.6),
-      rainMm: Number(data.rain?.['1h'] || data.rain?.['3h'] || 0),
-      condition: data.weather?.[0]?.description || 'Clear',
-      provider: 'openweathermap',
-    };
-    return { ...metrics, ...buildPlantCareAdvice(metrics) };
   }
 
   const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
     city
   )}&count=1&language=en&format=json`;
-  const geoRes = await fetch(geoUrl);
+  const geoRes = await fetch(geoUrl, { signal: AbortSignal.timeout(8000) });
   if (!geoRes.ok) {
     throw Object.assign(new Error('Geocoding service unavailable'), { status: 503 });
   }
@@ -75,7 +78,7 @@ export async function fetchWeatherForCity(cityInput) {
   }
 
   const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&daily=precipitation_sum,temperature_2m_max,temperature_2m_min&timezone=auto`;
-  const wRes = await fetch(forecastUrl);
+  const wRes = await fetch(forecastUrl, { signal: AbortSignal.timeout(8000) });
   if (!wRes.ok) {
     throw Object.assign(new Error('Weather forecast service unavailable'), { status: 503 });
   }

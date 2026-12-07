@@ -30,3 +30,21 @@
 | **AI & External APIs** | Google Gemini API (`@google/generative-ai`, `gemini-2.5-flash-lite`), OpenWeatherMap API / Open-Meteo API |
 | **Media & Uploads** | Multer, Cloudinary (optional) or local `/uploads` |
 | **Testing** | Vitest, React Testing Library, Supertest |
+
+---
+
+## How It Works
+
+1. **Account & Ecosystem Mode**: Register or sign in via JWT-secured authentication (`Home Gardener`, `Farmer`, or `Both`). Switch between **Garden** and **Farm** modes anytime from the sidebar or Dashboard.
+2. **Virtual Space & 3D Twin**: Create a virtual garden or farm and register your plants or crop zones with photos. Every entry syncs automatically into the **3D Explorer**, where you can inspect health status, trigger watering animations, switch daylight angles, and save 3D coordinates to MongoDB.
+3. **AI Plant Doctor (Gemini)**: Upload a leaf, flower, or crop image (`multipart/form-data` via Multer) or ask a care question. The Express backend sends the request to Google Gemini (`gemini-2.5-flash-lite` with model fallback), saves advisory reports in MongoDB, and triggers a notification.
+4. **Care Planner & Growth Analytics**: Auto-sync watering schedules from your registered plants, complete daily reminders, and log real height, leaf count, health score, and progress photos to visualize Weekly/Monthly trends in Recharts.
+5. **Weather & Knowledge**: Fetch live city weather alerts paired with gardening recommendations alongside searchable plant-care guides.
+
+### Quick Start
+
+```bash
+cp server/.env.example server/.env   # Add GEMINI_API_KEY (and optional OPENWEATHER_API_KEY)
+npm run install:all
+npm run dev                          # Client: http://localhost:5173 | API: http://localhost:5055 | DB: 27017
+```

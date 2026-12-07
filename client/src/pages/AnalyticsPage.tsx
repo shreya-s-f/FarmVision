@@ -130,8 +130,13 @@ export const AnalyticsPage: React.FC = () => {
   };
 
   const handleDeleteRecord = async (id: string) => {
-    await apiRequest(`/analytics/records/${id}`, { method: 'DELETE' });
-    await loadData();
+    setError('');
+    try {
+      await apiRequest(`/analytics/records/${id}`, { method: 'DELETE' });
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete growth measurement.');
+    }
   };
 
   const chartRecords = (data?.records || []).map((r) => ({

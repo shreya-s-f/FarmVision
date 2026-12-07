@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Save, Upload, Lock, LogOut, CheckCircle2, AlertCircle } from 'lucide-react';
 import { AppShell } from '../components/layout/AppShell';
@@ -35,6 +35,19 @@ export const SettingsPage: React.FC = () => {
   const [newPassword, setNewPassword] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!user) return;
+    setFullName(user.fullName || '');
+    setCity(user.location?.city || '');
+    setCountry(user.location?.country || '');
+    setUserCategory(user.userCategory || 'home_gardener');
+    setEnv(user.preferredGrowingEnvironment || 'balcony');
+    setProfilePhoto(user.profilePhoto || '');
+    if (user.notificationSettings) {
+      setNotifSettings(user.notificationSettings);
+    }
+  }, [user]);
 
   const handlePhotoUpload = async (file: File | undefined) => {
     if (!file) return;

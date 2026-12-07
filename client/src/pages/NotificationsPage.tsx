@@ -15,11 +15,17 @@ interface NotifItem {
 export const NotificationsPage: React.FC = () => {
   const [items, setItems] = useState<NotifItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [error, setError] = useState('');
 
   const load = useCallback(async () => {
-    const res = await apiRequest<{ notifications: NotifItem[]; unreadCount: number }>('/notifications');
-    setItems(res.notifications);
-    setUnreadCount(res.unreadCount);
+    try {
+      setError('');
+      const res = await apiRequest<{ notifications: NotifItem[]; unreadCount: number }>('/notifications');
+      setItems(res.notifications);
+      setUnreadCount(res.unreadCount);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load notifications.');
+    }
   }, []);
 
   useEffect(() => {
@@ -27,18 +33,30 @@ export const NotificationsPage: React.FC = () => {
   }, [load]);
 
   const markRead = async (id: string) => {
-    await apiRequest(`/notifications/${id}/read`, { method: 'PATCH' });
-    await load();
+    try {
+      await apiRequest(`/notifications/${id}/read`, { method: 'PATCH' });
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to mark notification read.');
+    }
   };
 
   const markAll = async () => {
-    await apiRequest('/notifications/read-all', { method: 'PATCH' });
-    await load();
+    try {
+      await apiRequest('/notifications/read-all', { method: 'PATCH' });
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to mark all read.');
+    }
   };
 
   const remove = async (id: string) => {
-    await apiRequest(`/notifications/${id}`, { method: 'DELETE' });
-    await load();
+    try {
+      await apiRequest(`/notifications/${id}`, { method: 'DELETE' });
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to delete notification.');
+    }
   };
 
   return (
@@ -48,6 +66,11 @@ export const NotificationsPage: React.FC = () => {
       unreadCount={unreadCount}
     >
       <div className="space-y-5 max-w-4xl">
+        {error && (
+          <div className="rounded-2xl border border-red-500/35 bg-red-500/10 p-3.5 text-xs text-red-500">
+            {error}
+          </div>
+        )}
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-forest-green/80 dark:text-sage-green">
             {unreadCount} unread notification{unreadCount === 1 ? '' : 's'}

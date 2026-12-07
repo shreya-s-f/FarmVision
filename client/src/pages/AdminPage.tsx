@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Shield, Users, BookOpen, Send, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Shield, Users, BookOpen, Send, Sparkles, CheckCircle2, AlertCircle } from 'lucide-react';
 import {
   ResponsiveContainer,
   BarChart,
@@ -48,14 +48,20 @@ export const AdminPage: React.FC = () => {
   });
   const [broadcast, setBroadcast] = useState({ title: '', message: '' });
   const [feedback, setFeedback] = useState('');
+  const [error, setError] = useState('');
 
   const load = useCallback(async () => {
-    const [ov, us] = await Promise.all([
-      apiRequest<AdminOverview>('/admin/overview'),
-      apiRequest<{ users: AdminUser[] }>('/admin/users'),
-    ]);
-    setOverview(ov);
-    setUsers(us.users);
+    setError('');
+    try {
+      const [ov, us] = await Promise.all([
+        apiRequest<AdminOverview>('/admin/overview'),
+        apiRequest<{ users: AdminUser[] }>('/admin/users'),
+      ]);
+      setOverview(ov);
+      setUsers(us.users);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load admin overview.');
+    }
   }, []);
 
   useEffect(() => {
@@ -63,32 +69,47 @@ export const AdminPage: React.FC = () => {
   }, [load]);
 
   const toggleUser = async (u: AdminUser) => {
-    await apiRequest(`/admin/users/${u._id}/status`, {
-      method: 'PATCH',
-      body: JSON.stringify({ isActive: !u.isActive }),
-    });
-    await load();
+    setError('');
+    try {
+      await apiRequest(`/admin/users/${u._id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ isActive: !u.isActive }),
+      });
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to update user status.');
+    }
   };
 
   const handlePublishArticle = async (e: React.FormEvent) => {
     e.preventDefault();
-    await apiRequest('/admin/knowledge', {
-      method: 'POST',
-      body: JSON.stringify(articleForm),
-    });
-    setArticleForm({ title: '', category: 'flower_gardening', summary: '', content: '' });
-    setFeedback('Knowledge article published.');
-    await load();
+    setError('');
+    try {
+      await apiRequest('/admin/knowledge', {
+        method: 'POST',
+        body: JSON.stringify(articleForm),
+      });
+      setArticleForm({ title: '', category: 'flower_gardening', summary: '', content: '' });
+      setFeedback('Knowledge article published.');
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to publish knowledge article.');
+    }
   };
 
   const handleBroadcast = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await apiRequest<{ deliveredCount: number }>('/admin/notifications/broadcast', {
-      method: 'POST',
-      body: JSON.stringify(broadcast),
-    });
-    setBroadcast({ title: '', message: '' });
-    setFeedback(`Broadcast delivered to ${res.deliveredCount} active users.`);
+    setError('');
+    try {
+      const res = await apiRequest<{ deliveredCount: number }>('/admin/notifications/broadcast', {
+        method: 'POST',
+        body: JSON.stringify(broadcast),
+      });
+      setBroadcast({ title: '', message: '' });
+      setFeedback(`Broadcast delivered to ${res.deliveredCount} active users.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to send broadcast.');
+    }
   };
 
   const s = overview?.stats;
@@ -106,6 +127,12 @@ export const AdminPage: React.FC = () => {
       subtitle="Platform analytics, user governance, knowledge CMS, and system broadcasts"
     >
       <div className="space-y-6">
+        {error && (
+          <div className="flex items-center gap-2 rounded-2xl border border-red-400/40 bg-red-500/10 p-3.5 text-xs text-red-500 dark:text-red-300">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
         {feedback && (
           <div className="flex items-center gap-2 rounded-2xl border border-lime-accent/40 bg-lime-accent/15 p-3.5 text-xs text-forest-green dark:text-lime-accent">
             <CheckCircle2 className="h-4 w-4 shrink-0" />

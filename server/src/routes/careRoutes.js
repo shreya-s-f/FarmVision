@@ -6,6 +6,7 @@ import {
   listCareSchedules,
   createCareSchedule,
   updateCareSchedule,
+  syncPlantSchedules,
   completeCareSchedule,
   deleteCareSchedule,
 } from '../controllers/careController.js';
@@ -26,6 +27,7 @@ router.post(
   handleValidation,
   createCareSchedule
 );
+router.post('/sync-plants', syncPlantSchedules);
 router.put('/schedules/:id', updateCareSchedule);
 router.post('/schedules/:id/complete', completeCareSchedule);
 router.delete('/schedules/:id', deleteCareSchedule);

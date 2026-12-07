@@ -1,6 +1,10 @@
+import dns from 'dns';
 import { createApp } from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { env } from './config/env.js';
+
+// Avoid Windows IPv6 timeout issues when calling Open-Meteo / Gemini APIs
+dns.setDefaultResultOrder('ipv4first');
 
 let server;
 

@@ -29,9 +29,13 @@ export function createApp() {
       crossOriginResourcePolicy: { policy: 'cross-origin' },
     })
   );
+  const allowedOrigins = Array.from(
+    new Set([env.clientUrl, 'http://localhost:5173', 'http://localhost:5174'].filter(Boolean))
+  );
+
   app.use(
     cors({
-      origin: env.clientUrl,
+      origin: allowedOrigins,
       credentials: true,
     })
   );

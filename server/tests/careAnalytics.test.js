@@ -58,6 +58,20 @@ describe('Care Planner & Growth Analytics API Modules 7 & 8', () => {
     expect(completeRes.status).toBe(200);
     expect(completeRes.body.log.taskType).toBe('fertilizing');
 
+    const updateRes = await request(app)
+      .put(`/api/care/schedules/${schedId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ frequencyDays: 10, title: 'Updated compost reminder' });
+    expect(updateRes.status).toBe(200);
+    expect(updateRes.body.schedule.frequencyDays).toBe(10);
+
+    const syncRes = await request(app)
+      .post('/api/care/sync-plants')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ mode: 'home_garden' });
+    expect(syncRes.status).toBe(200);
+    expect(syncRes.body.createdCount).toBe(0);
+
     const growthRes = await request(app)
       .post('/api/analytics/records')
       .set('Authorization', `Bearer ${token}`)

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
+import { env } from '../src/config/env.js';
 import { connectDB, disconnectDB } from '../src/config/db.js';
 import { User } from '../src/models/User.js';
 import { PlantAnalysis } from '../src/models/PlantAnalysis.js';
@@ -36,11 +37,14 @@ describe('AI Plant Doctor API Module 6', () => {
   });
 
   it('returns 503 configuration notice when GEMINI_API_KEY is unset and persists report when analyzer is provided', async () => {
-    const statusRes = await request(app)
-      .get('/api/doctor/status')
-      .set('Authorization', `Bearer ${token}`);
-    expect(statusRes.status).toBe(200);
-    expect(typeof statusRes.body.configured).toBe('boolean');
+    const prevKey = env.geminiApiKey;
+    env.geminiApiKey = '';
+    try {
+      const statusRes = await request(app)
+        .get('/api/doctor/status')
+        .set('Authorization', `Bearer ${token}`);
+      expect(statusRes.status).toBe(200);
+      expect(statusRes.body.configured).toBe(false);
 
     const fakePng = Buffer.from(
       '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082',
@@ -80,5 +84,27 @@ describe('AI Plant Doctor API Module 6', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(historyRes.status).toBe(200);
     expect(historyRes.body.reports.length).toBe(1);
+
+    // AI Plant-Care Assistant Q&A
+    const unconfAsk = await request(app)
+      .post('/api/doctor/ask')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ question: 'How to prune roses?' });
+    expect(unconfAsk.status).toBe(503);
+
+    app.locals.plantAssistant = async ({ question }) => ({
+      answer: `Prune dead canes cleanly in late winter for: ${question}`,
+      modelUsed: 'gemini-2.0-flash',
+    });
+
+      const askRes = await request(app)
+        .post('/api/doctor/ask')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ question: 'How to prune roses?', plantContext: 'Crimson Rose' });
+      expect(askRes.status).toBe(200);
+      expect(askRes.body.answer).toContain('Prune dead canes');
+    } finally {
+      env.geminiApiKey = prevKey;
+    }
   });
 });
